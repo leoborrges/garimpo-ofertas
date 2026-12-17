@@ -1,6 +1,6 @@
 # Garimpo de Ofertas — estado operacional
 
-Última auditoria: 17/12/2026. Este documento é a referência consolidada do estado conhecido do projeto. Distingue implementação, implantação, testes e dependências externas.
+Última auditoria: 17/12/2026 (revisão complementar). Este documento é a referência consolidada do estado conhecido do projeto. Distingue implementação, implantação, testes e dependências externas.
 
 ## Resumo executivo
 
@@ -57,14 +57,14 @@ Consulta de implantação em 17/12/2026:
 |---|---:|---|---|
 | `garimpo-site` | 2 | Não | Endpoint público do site; não representa fluxo de afiliados completo. |
 | `ingest-offer` | 6 | Sim | Recebe dados de oferta; não pesquisa nem comprova dados por conta própria. |
-| `search-mercadolivre` | 1 | Sim | Busca pública testada anteriormente; retornou HTTP 403. |
+| `search-mercadolivre` | 2 | Sim | Acesso restrito ao administrador; não infere estoque a partir de `available_quantity`. A consulta upstream ainda pode retornar HTTP 403. |
 | `mercadolivre-oauth-callback` | 1 | Não | Placeholder; ainda não troca código OAuth por token. |
-| `generate-amazon-link` | 1 | Sim | Monta URL com ASIN e tracking ID; não consulta catálogo, preço ou comissão. |
+| `generate-amazon-link` | 2 | Sim | Agora exige JWT válido e claim `app_metadata.garimpo_admin=true`; monta URL com ASIN e tracking ID, sem consultar catálogo, preço ou comissão. |
 | `save-amazon-product` | 5 | Sim | Salva dados fornecidos; não consulta catálogo automaticamente. |
 | `generate-pin-draft` | 4 | Sim | Prepara rascunho a partir de oferta verificada; não publica no Pinterest. Em 17/12, foi corrigida a extração do token Bearer no código. |
 | `approve-candidate` | 2 | Sim | Valida os campos comerciais exigidos e cria produto/oferta; não descobre nem confirma os dados sozinho. |
 
-As funções administrativas exigem sessão/JWT e verificações de autorização conforme sua implementação. Estarem ativas não significa que o fluxo ponta a ponta foi testado.
+As funções administrativas exigem sessão/JWT e verificações de autorização conforme sua implementação. Em 17/12, `generate-amazon-link` recebeu também checagem explícita do claim administrativo; `search-mercadolivre` passou a exigir o mesmo claim. Estarem ativas não significa que o fluxo ponta a ponta foi testado.
 
 ### Correção adicional de autenticação em 17/12/2026
 
@@ -77,7 +77,7 @@ As funções administrativas exigem sessão/JWT e verificações de autorizaçã
 
 - O painel foi simplificado para acompanhamento da fila e dos registros existentes.
 - Não deve exigir que o usuário preencha manualmente preço, comissão, disponibilidade ou links.
-- A versão simplificada foi recuperada do GitHub, mas não há confirmação de teste visual no navegador após a última alteração. A tentativa de abrir os URLs do Pages via ferramenta de navegação não conseguiu acessar o site.
+- O painel atualmente autentica o administrador, exibe contadores, lista candidatos e mostra Pins existentes. A lista de candidatos é somente leitura: não há formulário implementado para preencher os dados de afiliado, aprovar candidato ou gerar rascunho pelo painel.
 - Login depende da conta administrativa do Supabase e de um JWT atualizado com o claim administrativo.
 - O painel não deve ser tratado como sistema de publicação automática.
 - Auditoria do código em 17/12: o HTML usa uma chave publishable no cliente, autenticação por e-mail/senha e consulta à função `is_garimpo_admin()` antes de exibir os dados. Não foi realizado login nem teste visual autenticado nesta auditoria.
@@ -141,7 +141,7 @@ As funções administrativas exigem sessão/JWT e verificações de autorizaçã
 - Pesquisa automática gravada no Supabase.
 - Validação automática de link e comissão afiliada.
 - Criação de uma oferta real aprovada.
-- Geração de arte a partir de oferta comercial validada.
+- Interface administrativa para editar/validar candidatos e converter em oferta.\n- Geração de arte a partir de oferta comercial validada.
 - Publicação de Pin em conta pública.
 - Captura de cliques, vendas e comissões.
 
