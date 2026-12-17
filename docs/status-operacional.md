@@ -1,0 +1,69 @@
+# Estado operacional — Garimpo de Ofertas
+
+Atualizado em 17/12/2026.
+
+Este documento separa o que está implantado do que ainda depende de aprovação, credenciais ou teste real.
+
+## Infraestrutura
+
+- Supabase: projeto ativo em São Paulo.
+- Banco: tabelas `stores`, `affiliate_profiles`, `products`, `offers`, `pin_contents` e `performance_events`.
+- RLS habilitado nas seis tabelas.
+- As tabelas de produtos, ofertas e Pins estão vazias neste momento.
+- Repositório e site institucional: https://github.com/leoborrges/garimpo-ofertas
+- Site: https://leoborrges.github.io/garimpo-ofertas/
+
+## Funções implantadas
+
+| Função | Estado | Limite conhecido |
+|---|---|---|
+| `garimpo-site` | Ativa | Site/integração anterior |
+| `ingest-offer` | Ativa, versão 3 | Recebe dados; não pesquisa ofertas sozinha |
+| `search-mercadolivre` | Ativa | Busca pública testada anteriormente e recusada com HTTP 403 |
+| `mercadolivre-oauth-callback` | Ativa, placeholder | Ainda não troca o código OAuth por token |
+| `generate-amazon-link` | Ativa | Monta URL com tracking ID; não consulta produto |
+| `save-amazon-product` | Ativa, versão 2 | Salva dados informados; não consulta catálogo/preço |
+| `generate-pin-draft` | Ativa | Prepara rascunho; não gera arte nem publica |
+
+## Programas de afiliados
+
+### Amazon Brasil
+- Tracking ID cadastrado: `garimpotechla-20`.
+- Link de afiliado pode ser montado a partir de ASIN.
+- Acesso à API de produtos não está disponível/confirmado.
+- Preço, estoque, imagem e comissão precisam ser conferidos na fonte antes da publicação.
+
+### Mercado Livre
+- Perfil de afiliado cadastrado.
+- Aplicativo de desenvolvedor estava em análise na última confirmação.
+- Busca pública retornou HTTP 403 no teste anterior.
+- OAuth ainda precisa ser concluído e testado.
+- Não considerar a geração de links individuais validada.
+
+### Shopee
+- Perfil cadastrado.
+- A solicitação de acesso à API foi enviada, sem aprovação confirmada.
+- Identificador de rastreamento não está preenchido no banco.
+- Não há integração oficial de coleta confirmada.
+
+## Pinterest
+- Conta Business e boards configurados.
+- Aplicativo criado e solicitação de acesso Trial enviada.
+- Aprovação e escopos de publicação ainda não confirmados.
+- Nenhum Pin foi publicado pela integração.
+
+## Próximas etapas bloqueantes
+
+1. Confirmar aprovação/acesso da API do Pinterest e escopos que permitem criar Pins.
+2. Implementar OAuth completo do Mercado Livre após aprovação e configuração segura das credenciais.
+3. Confirmar acesso oficial à API da Shopee.
+4. Definir fonte oficial disponível para catálogo e preço Amazon.
+5. Executar teste ponta a ponta com um produto real e conferir o link de afiliado na plataforma.
+6. Só então ativar geração de arte, publicação, agendamento e acompanhamento de métricas.
+
+## Segurança e publicação
+
+- Não colocar service-role keys, client secrets ou tokens em arquivos do GitHub ou no navegador.
+- Não publicar produto com preço, disponibilidade, comissão ou link não conferidos.
+- Status `pending` significa aguardando revisão; não significa oferta aprovada.
+- As funções foram implantadas, mas a integração completa ainda não foi validada ponta a ponta.
