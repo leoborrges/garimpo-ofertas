@@ -9,7 +9,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body><main class="wrap">
-<div class="top"><div><div class="brand">Garimpo de Ofertas</div><h1 style="margin:4px 0">Painel administrativo</h1><div class="muted">Pesquisa, validação e preparação de Pins</div></div><button id="logout" class="secondary hidden">Sair</button></div>
+<div class="top"><div><div class="brand">Garimpo de Ofertas</div><h1 style="margin:4px 0">Painel administrativo</h1><div class="muted">Pesquisa automática e acompanhamento de oportunidades</div></div><button id="logout" class="secondary hidden">Sair</button></div>
 <section id="login" class="card login"><h2>Acessar painel</h2><p class="muted">Entre com a conta autorizada do Garimpo.</p><form id="loginForm"><label>E-mail<input id="email" type="email" autocomplete="username" required></label><label style="margin-top:12px">Senha<input id="password" type="password" autocomplete="current-password" required></label><button type="submit" style="width:100%;margin:16px 0 4px">Entrar</button></form><button id="forgot" class="secondary">Esqueci minha senha</button><p id="loginMsg" class="note"></p></section>
 <section id="app" class="hidden">
 <div class="grid">
@@ -18,7 +18,7 @@
 <div class="stat"><span class="muted">Ofertas</span><strong id="sOffers">—</strong></div>
 <div class="stat"><span class="muted">Pins</span><strong id="sPins">—</strong></div>
 </div>
-<div class="card"><div class="headrow"><div><h2 style="margin:0">Fila de produtos</h2><p class="note">Preencha os dados conferidos no painel oficial da loja. O sistema não inventa preço nem comissão.</p></div><select id="filter" style="max-width:220px"><option value="all">Todos os candidatos</option><option value="needs_affiliate_check">Aguardando validação</option><option value="approved_for_offer">Convertidos</option><option value="rejected">Rejeitados</option><option value="stale">Desatualizados</option></select></div><div id="candidates"></div></div>
+<div class="card"><div class="headrow"><div><h2 style="margin:0">Fila de produtos</h2><p class="note">A fila é informativa. Nenhum preço ou comissão é tratado como confirmado sem fonte oficial; o agente não deve transferir validação manual para você.</p></div><select id="filter" style="max-width:220px"><option value="all">Todos os candidatos</option><option value="needs_affiliate_check">Aguardando validação</option><option value="approved_for_offer">Convertidos</option><option value="rejected">Rejeitados</option><option value="stale">Desatualizados</option></select></div><div id="candidates"></div></div>
 <div class="card"><h2>Últimos Pins</h2><div id="pins" class="note">Carregando…</div></div>
 </section>
 <p id="globalMsg" class="note"></p>
@@ -62,33 +62,9 @@ async function loadCandidates(){
  for(const c of data){
   const el=document.createElement("article");el.className="candidate";
   el.innerHTML=`<div class="headrow"><div><strong>${esc(c.product_title)}</strong><div class="note">${esc(c.source_name)} · ${esc(c.category||"Sem categoria")} · Preço observado: ${c.observed_price==null?"não informado":"R$ "+Number(c.observed_price).toFixed(2).replace(".",",")}</div></div><span class="pill">${esc(c.research_status)}</span></div>
-  <div class="fields">
-   <label>Programa afiliado<select data-k="affiliate_store_slug"><option value="">Selecione</option><option value="amazon-brasil">Amazon</option><option value="mercado-livre">Mercado Livre</option><option value="shopee-brasil">Shopee</option></select></label>
-   <label>Preço confirmado (R$)<input data-k="verified_price" type="number" min="0.01" step="0.01" placeholder="Ex.: 99,90"></label>
-   <label>Disponibilidade<select data-k="availability"><option value="">Não confirmada</option><option value="available">Disponível</option><option value="unavailable">Indisponível</option></select></label>
-   <label>URL original do produto<input data-k="product_url" type="url" placeholder="https://…"></label>
-   <label>Link de afiliado<input data-k="affiliate_url" type="url" placeholder="https://…"></label>
-   <label>Comissão (%)<input data-k="commission_rate" type="number" min="0" max="100" step="0.01" placeholder="Se exibida"></label>
-   <label>Comissão (R$)<input data-k="commission_amount" type="number" min="0" step="0.01" placeholder="Se exibida"></label>
-   <label>Verificado produto em<input data-k="product_verified_at" type="datetime-local"></label>
-   <label>Verificado afiliado em<input data-k="affiliate_verified_at" type="datetime-local"></label>
-  </div>
-  <label>Observações da revisão<input data-k="reviewer_notes" placeholder="Opcional"></label>
-  <div class="actions" style="margin-top:12px"><button data-action="save">Salvar validação</button><button data-action="convert" class="secondary">Converter em oferta</button><button data-action="pin" class="secondary">Gerar Pin + arte</button><button data-action="reject" class="warn">Rejeitar</button></div>
+  <div class="note" style="margin-top:12px">Fonte: <a href="${esc(c.source_url)}" target="_blank" rel="noopener">abrir pesquisa</a> · Observado em: ${c.researched_at?new Date(c.researched_at).toLocaleString("pt-BR"):"data não informada"}</div>
+  <div class="note" style="margin-top:8px">Preço observado é referência de pesquisa, não confirmação de preço/estoque ou comissão no programa de afiliados.</div>
   <div class="note" data-msg></div>`;
-  const set=(k,v)=>{const x=el.querySelector('[data-k="'+k+'"]');if(x&&v!=null){if(k.endsWith("_at")){const d=new Date(v);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());x.value=d.toISOString().slice(0,16);}else{x.value=v;}}};
-  ["affiliate_store_slug","verified_price","availability","product_url","affiliate_url","commission_rate","commission_amount","product_verified_at","affiliate_verified_at","reviewer_notes"].forEach(k=>set(k,c[k]));
-  const val=k=>{const x=el.querySelector('[data-k="'+k+'"]');return x?.value.trim()||null;};
-  const note=t=>el.querySelector("[data-msg]").textContent=t;
-  const save=async status=>{const payload={affiliate_store_slug:val("affiliate_store_slug"),verified_price:val("verified_price")?Number(val("verified_price")):null,availability:val("availability"),product_url:val("product_url"),affiliate_url:val("affiliate_url"),commission_rate:val("commission_rate")?Number(val("commission_rate")):null,commission_amount:val("commission_amount")?Number(val("commission_amount")):null,product_verified_at:val("product_verified_at")?new Date(val("product_verified_at")).toISOString():null,affiliate_verified_at:val("affiliate_verified_at")?new Date(val("affiliate_verified_at")).toISOString():null,reviewer_notes:val("reviewer_notes"),updated_at:isoNow()};
-   if(status)payload.research_status=status;
-   const {error}=await db.from("product_research_candidates").update(payload).eq("id",c.id);
-   if(error)throw error;return payload;
-  };
-  el.querySelector('[data-action="save"]').onclick=async()=>{try{await save("needs_affiliate_check");note("Validação salva.");await load();}catch(e){note(e.message);}};
-  el.querySelector('[data-action="reject"]').onclick=async()=>{if(!confirm("Rejeitar este candidato?"))return;try{await save("rejected");await load();}catch(e){note(e.message);}};
-  el.querySelector('[data-action="convert"]').onclick=async ev=>{const b=ev.currentTarget;b.disabled=true;try{await save();const {data,error}=await db.functions.invoke("approve-candidate",{body:{candidate_id:c.id}});if(error)throw error;if(data?.error)throw new Error(data.error);note("Oferta criada e marcada como validada.");await load();}catch(e){note(e.message||"Falha na conversão.");}finally{b.disabled=false;}};
-  el.querySelector('[data-action="pin"]').onclick=async ev=>{const b=ev.currentTarget;b.disabled=true;try{if(!c.created_offer_id)throw new Error("Converta o candidato em oferta primeiro.");const {data,error}=await db.functions.invoke("generate-pin-draft",{body:{offer_id:c.created_offer_id}});if(error)throw error;if(data?.error)throw new Error(data.error);await makeArtwork(data.pin,c);note("Rascunho e arte criados. Publicação ainda depende da liberação do Pinterest.");await loadPins();}catch(e){note(e.message||"Falha ao gerar Pin.");}finally{b.disabled=false;}};
   $("candidates").appendChild(el);
  }
 }
