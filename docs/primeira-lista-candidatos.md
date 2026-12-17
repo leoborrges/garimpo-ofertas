@@ -78,3 +78,23 @@ Esta pesquisa foi feita sem depender de links enviados pelo usuário. Os dados a
 - Nenhum destes registros contém comissão afiliada confirmada nem link afiliado.
 - Não cadastrar automaticamente como oferta nem gerar Pin com preço/desconto até conferir o painel da respectiva plataforma.
 - Próxima etapa automatizável: transformar esta pesquisa em fila de candidatos e executar uma rotina de atualização de fontes públicas; o fechamento da oferta ainda exige confirmação do programa de afiliados.
+
+
+## Nova rodada de pesquisa — 17/12/2026, 12h (Brasília)
+
+Novos candidatos registrados na tabela `product_research_candidates`. Todos seguem como `needs_affiliate_check`; nenhum é oferta afiliada aprovada.
+
+| Produto | Preço observado | Avaliação / volume | Fonte |
+|---|---:|---|---|
+| Mouse sem fio Bluetooth + receptor 2,4 GHz (MS-S350L) | R$ 15,99 | 4,9 · 3.266 vendidos | https://presentepraquem.com.br/presente/para-quem-gosta-de-tecnologia/ |
+| Power bank Basike 20.000 mAh | R$ 113,99 | 4,9 · 2.994 vendidos | https://presentepraquem.com.br/presente/para-quem-gosta-de-tecnologia/ |
+| Hub USB-C 7 em 1 | R$ 12,59 | 4,9 · 41 mil vendidos | https://cloo.be/mais-vendidos/computadores-e-acessorios/ |
+| Mouse Logitech M170 USB | R$ 49,90 | 4,8 · 71.808 avaliações | https://pro2.divulgalinks.com.br/amazon-best-sellers/computers |
+| Xiaomi Redmi Buds 6 Play TWS | R$ 91,99 | 4,8 · 247.128 avaliações | https://www.confiaqueebom.com.br/presentes-de-natal/presentes-de-natal-de-tecnologia/ |
+
+Também foram observados estes sinais adicionais:
+- Ranking de informática da Kupee: mouse sem fio dual-band por R$ 15,99, nota 4,9 e cerca de 3,1 mil vendidos; pen drives, cabos de rede e adaptadores Bluetooth também aparecem entre os mais vendidos. https://kupee.com.br/melhores/informatica-ate-30-reais
+- Ranking de teclados e mouses da Cloo: kit teclado/mouse sem fio recarregável por R$ 39,69, nota 4,9 e cerca de 3,7 mil vendidos. https://cloo.be/mais-vendidos/computadores-e-acessorios/teclados-e-mouses/
+- Ranking Amazon de informática acompanhado por terceiro: Logitech M170, mochila para notebook, SSD Kingston NV3 e headset JBL aparecem entre os produtos destacados. https://pro2.divulgalinks.com.br/amazon-best-sellers/computers
+
+**Critério:** preços, notas e vendas são observações das fontes, em datas indicadas por elas; não confirmam preço no checkout, comissão, disponibilidade ou atribuição de afiliado. Conferir tudo no programa oficial antes de criar oferta ou Pin.
