@@ -71,3 +71,12 @@ Este documento separa o que está implantado do que ainda depende de aprovação
 ## Operação semiautomática
 
 Foi criado o guia `docs/operacao-semiautomatica.md` para iniciar com pesquisa e conferência manual de ofertas, preparação assistida de Pins e publicação manual enquanto as APIs não são liberadas. A primeira rodada recomendada é de 5 a 10 produtos, sem anúncios pagos, com revisão após 2 a 4 semanas.
+
+
+## Fila de pesquisa e rotina automática — 17/12/2026
+
+- Criada a tabela `public.product_research_candidates`, com RLS habilitado e sem grants para anon/authenticated.
+- A tabela aceita múltiplos produtos encontrados na mesma página de pesquisa e guarda fonte, preço observado, nota, volume reportado, data e status de validação.
+- Primeiros 5 candidatos públicos foram registrados com status `needs_affiliate_check`. Esses registros não são ofertas afiliadas e não devem ser publicados sem validação.
+- Criada a rotina diária **Garimpo diário de produtos**, às 8h (horário de Brasília), para pesquisar candidatos públicos, evitar duplicatas, atualizar a fila no Supabase e reportar somente novidades relevantes.
+- A rotina não confirma comissão nem gera links afiliados sem acesso oficial aos painéis/APIs.
