@@ -94,3 +94,17 @@ Foi criado o guia `docs/operacao-semiautomatica.md` para iniciar com pesquisa e 
 - Nenhuma política RLS foi encontrada nas tabelas `product_research_candidates`, `products`, `offers` e `pin_contents` consultadas. Isso mantém o bloqueio padrão para `anon`/`authenticated`, mas também significa que uma interface administrativa ainda precisa de uma estratégia explícita de autorização antes de receber permissões.
 - Não foi criada conversão automática de candidato em oferta: ainda não há candidatos comerciais validados.
 - A pesquisa pública não confirma comissão nem link afiliado. Os 10 candidatos permanecem pendentes de validação.
+
+
+## Painel administrativo e segurança — 17/12/2026
+
+- Criado `admin.html` no GitHub Pages, com login Supabase, consulta da fila, edição de campos de validação, rejeição, conversão de candidato em oferta e geração de rascunho de Pin.
+- A conta administrativa existente no Supabase recebeu o metadado privado `app_metadata.garimpo_admin=true`. O painel exige esse claim e a sessão autenticada.
+- Criada a função `public.is_garimpo_admin()` como SECURITY INVOKER; execução concedida apenas a `authenticated`.
+- Criadas políticas RLS de administrador nas sete tabelas operacionais. O restante dos usuários autenticados e anônimos não recebe acesso por essas políticas.
+- Criado bucket público `pin-creatives`: leitura pública dos arquivos de arte; gravação/alteração/exclusão somente para administrador autenticado.
+- Criada Edge Function `approve-candidate` (JWT obrigatório), que valida os dados comerciais preenchidos, cria produto e oferta verificada e relaciona os IDs ao candidato.
+- Funções `ingest-offer`, `save-amazon-product` e `generate-pin-draft` agora exigem JWT e verificam `app_metadata.garimpo_admin=true`. A geração de Pin também exige oferta com status `verified`.
+- O painel cria arte PNG vertical em modelo de marca, tenta usar a imagem do produto quando a origem permite CORS, envia a arte ao Storage e associa a URL ao rascunho.
+- A auditoria de segurança após os ajustes deixou de apontar execução pública da função de autorização. Permanece o alerta de proteção contra senhas vazadas desativada no Supabase Auth.
+- Ainda não foi realizado teste de login no navegador nem conversão de um candidato real. A conta precisa entrar novamente para receber um JWT com o claim administrativo atualizado.
