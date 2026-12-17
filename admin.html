@@ -76,7 +76,7 @@ async function loadCandidates(){
   <label>Observações da revisão<input data-k="reviewer_notes" placeholder="Opcional"></label>
   <div class="actions" style="margin-top:12px"><button data-action="save">Salvar validação</button><button data-action="convert" class="secondary">Converter em oferta</button><button data-action="pin" class="secondary">Gerar Pin + arte</button><button data-action="reject" class="warn">Rejeitar</button></div>
   <div class="note" data-msg></div>`;
-  const set=(k,v)=>{const x=el.querySelector('[data-k="'+k+'"]');if(x&&v!=null){x.value=k.endsWith("_at")?String(v).slice(0,16):v;}};
+  const set=(k,v)=>{const x=el.querySelector('[data-k="'+k+'"]');if(x&&v!=null){if(k.endsWith("_at")){const d=new Date(v);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());x.value=d.toISOString().slice(0,16);}else{x.value=v;}}};
   ["affiliate_store_slug","verified_price","availability","product_url","affiliate_url","commission_rate","commission_amount","product_verified_at","affiliate_verified_at","reviewer_notes"].forEach(k=>set(k,c[k]));
   const val=k=>{const x=el.querySelector('[data-k="'+k+'"]');return x?.value.trim()||null;};
   const note=t=>el.querySelector("[data-msg]").textContent=t;
