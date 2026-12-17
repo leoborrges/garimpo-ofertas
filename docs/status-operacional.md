@@ -56,21 +56,28 @@ Consulta de implantação em 17/12/2026:
 | Função | Versão | JWT | O que faz / limite conhecido |
 |---|---:|---|---|
 | `garimpo-site` | 2 | Não | Endpoint público do site; não representa fluxo de afiliados completo. |
-| `ingest-offer` | 5 | Sim | Recebe dados de oferta; não pesquisa nem comprova dados por conta própria. |
+| `ingest-offer` | 6 | Sim | Recebe dados de oferta; não pesquisa nem comprova dados por conta própria. |
 | `search-mercadolivre` | 1 | Sim | Busca pública testada anteriormente; retornou HTTP 403. |
 | `mercadolivre-oauth-callback` | 1 | Não | Placeholder; ainda não troca código OAuth por token. |
 | `generate-amazon-link` | 1 | Sim | Monta URL com ASIN e tracking ID; não consulta catálogo, preço ou comissão. |
-| `save-amazon-product` | 4 | Sim | Salva dados fornecidos; não consulta catálogo automaticamente. |
+| `save-amazon-product` | 5 | Sim | Salva dados fornecidos; não consulta catálogo automaticamente. |
 | `generate-pin-draft` | 4 | Sim | Prepara rascunho a partir de oferta verificada; não publica no Pinterest. Em 17/12, foi corrigida a extração do token Bearer no código. |
 | `approve-candidate` | 2 | Sim | Valida os campos comerciais exigidos e cria produto/oferta; não descobre nem confirma os dados sozinho. |
 
 As funções administrativas exigem sessão/JWT e verificações de autorização conforme sua implementação. Estarem ativas não significa que o fluxo ponta a ponta foi testado.
 
+### Correção adicional de autenticação em 17/12/2026
+
+- A auditoria do código encontrou a mesma duplicação de escape no regex de leitura do cabeçalho Bearer em `ingest-offer` e `save-amazon-product`.
+- As duas funções foram corrigidas e redeployadas: `ingest-offer` v6 e `save-amazon-product` v5.
+- A consulta posterior ao código implantado confirmou `Bearer\\s+` corretamente escrito como regex.
+- As funções continuam com `verify_jwt=true`. O teste ponta a ponta com sessão administrativa não foi realizado; a correção foi confirmada por inspeção do código implantado.
+
 ## Painel administrativo
 
 - O painel foi simplificado para acompanhamento da fila e dos registros existentes.
 - Não deve exigir que o usuário preencha manualmente preço, comissão, disponibilidade ou links.
-- A versão simplificada foi recuperada do GitHub, mas não há confirmação de teste visual no navegador após a última alteração.
+- A versão simplificada foi recuperada do GitHub, mas não há confirmação de teste visual no navegador após a última alteração. A tentativa de abrir os URLs do Pages via ferramenta de navegação não conseguiu acessar o site.
 - Login depende da conta administrativa do Supabase e de um JWT atualizado com o claim administrativo.
 - O painel não deve ser tratado como sistema de publicação automática.
 - Auditoria do código em 17/12: o HTML usa uma chave publishable no cliente, autenticação por e-mail/senha e consulta à função `is_garimpo_admin()` antes de exibir os dados. Não foi realizado login nem teste visual autenticado nesta auditoria.
@@ -128,7 +135,7 @@ As funções administrativas exigem sessão/JWT e verificações de autorizaçã
 6. Não publicar no Pinterest até Standard Access, escopos de escrita e credenciais estarem efetivamente liberados e testados.
 7. Não pedir ao usuário para fazer pesquisa, preencher formulários ou validar produtos manualmente. Solicitações de aprovação externa ou acesso que só o titular pode conceder devem ser reportadas como bloqueios, sem fingir que foram resolvidas.
 
-## O que ainda não foi comprovado
+### GitHub Pages — verificação de 17/12/2026\n\n- O workflow `.github/workflows/pages.yml` concluiu o upload do artefato, mas a etapa Deploy falhou ao consultar os metadados e reportou zero artefatos encontrados.\n- A etapa de deploy foi reenfileirada; no momento da consulta, estava em `queued`. Ainda não há confirmação de publicação bem-sucedida do commit mais recente.\n\n## O que ainda não foi comprovado
 
 - Execução bem-sucedida e recorrente da rotina diária.
 - Pesquisa automática gravada no Supabase.
