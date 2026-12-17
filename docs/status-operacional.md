@@ -80,3 +80,14 @@ Foi criado o guia `docs/operacao-semiautomatica.md` para iniciar com pesquisa e 
 - Primeiros 5 candidatos públicos foram registrados com status `needs_affiliate_check`. Esses registros não são ofertas afiliadas e não devem ser publicados sem validação.
 - Criada a rotina diária **Garimpo diário de produtos**, às 8h (horário de Brasília), para pesquisar candidatos públicos, evitar duplicatas, atualizar a fila no Supabase e reportar somente novidades relevantes.
 - A rotina não confirma comissão nem gera links afiliados sem acesso oficial aos painéis/APIs.
+
+
+## Pesquisa e validação de candidatos — 17/12/2026
+
+- Tabela `product_research_candidates` criada para separar pesquisa pública de ofertas comerciais.
+- Há 10 candidatos registrados na última conferência.
+- Foi criada chave única para evitar duplicatas por fonte, página e produto.
+- Foram adicionados campos para loja afiliada, URL do produto, URL afiliada, preço e comissão verificados, disponibilidade, datas de validação e referências aos registros operacionais de produto/oferta.
+- A tabela mantém RLS habilitado e sem acesso público para anon/authenticated.
+- A rotina diária “Garimpo diário de produtos” está ativa, com próxima execução prevista para 18/12/2026 às 08:00 (America/Sao_Paulo). Ainda não há execução registrada.
+- A pesquisa pública não confirma comissão nem link afiliado. Os 10 candidatos permanecem pendentes de validação.
