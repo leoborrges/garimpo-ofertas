@@ -48,3 +48,33 @@ Pesquisar estes candidatos nos três painéis, mas cadastrar apenas os 5 a 10 qu
 - Os rankings e buscas são sinais de pesquisa, não garantias de conversão.
 - Não foram criados links afiliados para esses itens.
 - Nenhum produto foi inserido no banco com base nesta pesquisa; é necessário validar cada link afiliado primeiro.
+
+
+## Pesquisa pública complementar — 17/12/2026
+
+Esta pesquisa foi feita sem depender de links enviados pelo usuário. Os dados abaixo são referências públicas de mercado, não ofertas afiliadas confirmadas.
+
+| Candidato | Sinal público encontrado | Leitura para o Garimpo |
+|---|---|---|
+| Cabo USB-C Baseus Tungsten Gold 100W, 2 m | Mercado Livre exibia R$ 52,59 em uma página de ofertas, com mais de 10 mil vendidos e avaliação 4,9 em loja oficial. | Candidato forte para avaliar: marca conhecida, preço intermediário e prova social. Conferir no painel afiliado e validar modelo/preço atual. |
+| Cabo Baseus Cafule USB-C, 2 m | Mercado Livre exibia R$ 26,16–31,36 conforme condição de pagamento, com mais de 50 mil vendidos e avaliação 4,9. | Bom candidato de entrada; verificar comissão e se o preço exibido se mantém no clique. |
+| Power bank Baseus FC31 Qpow3 20.000 mAh, 22,5 W | Mercado Livre exibia R$ 289,05 e mais de 1.000 vendidos. | Ticket maior; avaliar comissão e concorrência antes de priorizar. |
+| Fone Soundcore by Anker P20i | Mercado Livre exibia R$ 153,90, nota 4,8 e mais de 5 mil vendidos. | Candidato interessante de áudio, sujeito à confirmação de comissão e disponibilidade. |
+| Hub USB-C 7 em 1 | Ranking público de computadores e acessórios exibia preço a partir de R$ 12,59, nota 4,9 e cerca de 41 mil vendidos. | Alta prova social, mas verificar qualidade, compatibilidade e risco de produto genérico. |
+| Suporte ajustável de mesa para celular | Página de ofertas de tecnologia exibia R$ 10,59, desconto anunciado de 53% e mais de 25 mil vendidos. | Produto barato e visual, mas margem/comissão podem ser pequenas. |
+| Cabo USB-C PD 240 W | Ranking de ofertas mostrava opções a partir de R$ 7,77 e grande volume de vendas. | Só avançar com especificação e marca confiáveis; evitar alegações de potência sem comprovação. |
+
+### Fontes públicas consultadas
+
+- A Hora de Comprar — tecnologia e histórico de preços: https://www.ahoradecomprar.com.br/ofertas/tecnologia
+- Mercado Livre — ofertas de acessórios: https://www.mercadolivre.com.br/ofertas/?category=MLB1051&container_id=MLB779362-1001&free_shipping=1&page=0&price=0.0-100.0
+- Loja Baseus no Mercado Livre: https://www.mercadolivre.com.br/loja/baseus
+- Cloo — mais vendidos em computadores e acessórios: https://cloo.be/mais-vendidos/computadores-e-acessorios/
+- Vitrine Certeira — achados de tecnologia: https://vitrinecerteira.com.br/achados/tecnologia/
+
+### Limites e decisão
+
+- Preços e quantidades vendidos são os exibidos pelas páginas consultadas em 17/12/2026; podem mudar e não foram verificados em checkout.
+- Nenhum destes registros contém comissão afiliada confirmada nem link afiliado.
+- Não cadastrar automaticamente como oferta nem gerar Pin com preço/desconto até conferir o painel da respectiva plataforma.
+- Próxima etapa automatizável: transformar esta pesquisa em fila de candidatos e executar uma rotina de atualização de fontes públicas; o fechamento da oferta ainda exige confirmação do programa de afiliados.
