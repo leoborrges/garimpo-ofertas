@@ -54,7 +54,7 @@ Consulta de implantação em 17/12/2026:
 | `mercadolivre-oauth-callback` | 1 | Não | Placeholder; ainda não troca código OAuth por token. |
 | `generate-amazon-link` | 1 | Sim | Monta URL com ASIN e tracking ID; não consulta catálogo, preço ou comissão. |
 | `save-amazon-product` | 4 | Sim | Salva dados fornecidos; não consulta catálogo automaticamente. |
-| `generate-pin-draft` | 3 | Sim | Prepara rascunho a partir de oferta verificada; não publica no Pinterest. |
+| `generate-pin-draft` | 4 | Sim | Prepara rascunho a partir de oferta verificada; não publica no Pinterest. Em 17/12, foi corrigida a extração do token Bearer no código. |
 | `approve-candidate` | 2 | Sim | Valida os campos comerciais exigidos e cria produto/oferta; não descobre nem confirma os dados sozinho. |
 
 As funções administrativas exigem sessão/JWT e verificações de autorização conforme sua implementação. Estarem ativas não significa que o fluxo ponta a ponta foi testado.
