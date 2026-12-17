@@ -77,7 +77,7 @@ As funções administrativas exigem sessão/JWT e verificações de autorizaçã
 
 - O painel foi simplificado para acompanhamento da fila e dos registros existentes.
 - Não deve exigir que o usuário preencha manualmente preço, comissão, disponibilidade ou links.
-- O painel atualmente autentica o administrador, exibe contadores, lista candidatos e mostra Pins existentes. A lista de candidatos é somente leitura: não há formulário implementado para preencher os dados de afiliado, aprovar candidato ou gerar rascunho pelo painel.
+- O painel autentica o administrador, exibe contadores e fila de candidatos. Foi adicionada interface para registrar dados comerciais confirmados, chamar `approve-candidate`, gerar rascunho via `generate-pin-draft` e criar arte PNG no navegador/Storage. O fluxo depende de dados comerciais reais e ainda precisa de teste com sessão administrativa e oferta válida.
 - Login depende da conta administrativa do Supabase e de um JWT atualizado com o claim administrativo.
 - O painel não deve ser tratado como sistema de publicação automática.
 - Auditoria do código em 17/12: o HTML usa uma chave publishable no cliente, autenticação por e-mail/senha e consulta à função `is_garimpo_admin()` antes de exibir os dados. Não foi realizado login nem teste visual autenticado nesta auditoria.
@@ -141,7 +141,7 @@ As funções administrativas exigem sessão/JWT e verificações de autorizaçã
 - Pesquisa automática gravada no Supabase.
 - Validação automática de link e comissão afiliada.
 - Criação de uma oferta real aprovada.
-- Interface administrativa para editar/validar candidatos e converter em oferta.\n- Geração de arte a partir de oferta comercial validada.
+- Teste ponta a ponta do novo fluxo de validação, conversão em oferta e geração de Pin.\n- Geração de arte a partir de oferta comercial validada.
 - Publicação de Pin em conta pública.
 - Captura de cliques, vendas e comissões.
 
