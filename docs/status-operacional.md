@@ -5,7 +5,7 @@
 ## Resumo executivo
 
 - Infraestrutura Supabase e repositório GitHub ativos.
-- Há 10 candidatos de pesquisa no banco; todos seguem como `needs_affiliate_check`.
+- Há 11 candidatos de pesquisa no banco; todos seguem como `needs_affiliate_check`.
 - Ainda não há produtos comerciais, ofertas, Pins nem eventos de desempenho registrados.
 - As Edge Functions estão implantadas, mas a operação completa não foi validada ponta a ponta.
 - A rotina diária do ChatGPT está configurada para 08:00 (America/Sao_Paulo). Na consulta de 17/12/2026, não havia execução registrada.
@@ -25,16 +25,16 @@ Tabelas públicas com RLS habilitado:
 
 | Registro | Quantidade |
 |---|---:|
-| Candidatos de pesquisa | 10 |
-| Candidatos `needs_affiliate_check` | 10 |
+| Candidatos de pesquisa | 11 |
+| Candidatos `needs_affiliate_check` | 11 |
 | Produtos | 0 |
 | Ofertas | 0 |
 | Pins | 0 |
 | Eventos de desempenho | 0 |
 
-Nenhum dos 10 candidatos tem, na auditoria anterior, link afiliado e validação comercial registrados. Preço, avaliação e volume observados em páginas públicas são apenas sinais de pesquisa; não comprovam preço atual, estoque, comissão ou validade de link afiliado.
+Os 11 candidatos seguem sem link afiliado e validação comercial registrados. Preço, avaliação e volume observados em páginas públicas são apenas sinais de pesquisa; não comprovam preço atual, estoque, comissão ou validade de link afiliado.
 
-### Acesso e segurança do banco
+#### Pesquisa manual executada em 17/12/2026\n\n- Foi pesquisada uma página pública de produto no Mercado Livre e incluído um novo candidato: Logitech M170 branco.\n- Dados observados na página: R$ 50,19 no Pix, nota 4,9, 13.541 opiniões e indicação de mais de 10 mil vendidos. Esses dados são observações da página, não validação de afiliado.\n- O registro foi gravado no Supabase como `needs_affiliate_check`, sem link afiliado, comissão ou preço comercial verificado.\n- A pesquisa também encontrou referências recentes ao Redmi Buds 6 Play, mas eram páginas comparadoras/monitoras; não foram usadas para marcar preço oficial nem criar nova oferta.\n\n## Acesso e segurança do banco
 
 - As sete tabelas têm a política `garimpo_admin_all` para `authenticated`, condicionada à função de autorização administrativa.
 - Grants SELECT/INSERT/UPDATE/DELETE estão concedidos a `authenticated`; grants não substituem RLS.
@@ -115,7 +115,7 @@ As funções administrativas exigem sessão/JWT e verificações de autorizaçã
 - A rotina deve pesquisar fontes públicas legítimas, deduplicar candidatos e tentar registrar evidências no Supabase quando houver acesso de escrita.
 - Deve separar explicitamente pesquisado, gravado, validado, oferta criada, Pin preparado e publicado.
 - Não pode inventar preço, estoque, comissão ou link afiliado; não pode contornar login, CAPTCHA, bloqueios ou termos das plataformas.
-- A consulta ao histórico em 17/12/2026 retornou zero execuções registradas. Portanto, não há evidência de execução bem-sucedida da automação até essa auditoria.
+- A consulta ao histórico em 17/12/2026 retornou zero execuções registradas, inclusive após uma solicitação de execução imediata; a execução manual desta conversa foi feita separadamente e não gera registro de histórico da automação. Portanto, não há evidência de execução agendada bem-sucedida.
 - A rotina do ChatGPT não deve ser confundida com um agendador independente no Supabase.
 
 ## Critérios para avançar sem intervenção manual do usuário
