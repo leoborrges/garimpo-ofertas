@@ -96,3 +96,18 @@ A tabela `product_research_candidates` agora também possui campos separados par
 A pesquisa pública continua sendo apenas uma fila de candidatos. Um candidato só pode avançar para oferta quando os dados do programa afiliado forem confirmados e registrados. O preço observado em ranking externo não deve ser copiado como preço verificado.
 
 Não há ainda uma interface administrativa autenticada para essa revisão nem conversão automática validada. A auditoria de 17/12/2026 confirmou que as tabelas consultadas não possuem políticas RLS específicas; portanto, não liberar acesso de escrita para `authenticated` sem antes definir e validar uma regra de administrador. A inclusão desses campos prepara o fluxo e mantém a separação entre pesquisa e oferta comercial.
+
+
+## Painel administrativo
+
+Acesse o painel em https://leoborrges.github.io/garimpo-ofertas/admin.html e entre com a conta administrativa do Garimpo.
+
+Fluxo disponível:
+1. Abrir um candidato da fila.
+2. Conferir o produto e preencher loja, URL original, link afiliado, preço, comissão, disponibilidade e datas de verificação com dados do painel oficial da loja.
+3. Salvar a validação.
+4. Converter em oferta. O backend exige preço positivo, disponibilidade, URLs HTTPS, as duas datas de verificação e comissão positiva confirmada.
+5. Gerar o rascunho do Pin e a arte PNG vertical. A arte é salva no Storage e também baixada no navegador.
+6. Publicar manualmente no Pinterest enquanto o app não tiver Standard Access.
+
+A conta administrativa precisa fazer novo login para receber o token com a permissão atualizada. Não compartilhe senha, token ou credenciais de API.
