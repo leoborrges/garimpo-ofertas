@@ -67,3 +67,7 @@ Este documento separa o que está implantado do que ainda depende de aprovação
 - Não publicar produto com preço, disponibilidade, comissão ou link não conferidos.
 - Status `pending` significa aguardando revisão; não significa oferta aprovada.
 - As funções foram implantadas, mas a integração completa ainda não foi validada ponta a ponta.
+
+## Operação semiautomática
+
+Foi criado o guia `docs/operacao-semiautomatica.md` para iniciar com pesquisa e conferência manual de ofertas, preparação assistida de Pins e publicação manual enquanto as APIs não são liberadas. A primeira rodada recomendada é de 5 a 10 produtos, sem anúncios pagos, com revisão após 2 a 4 semanas.
