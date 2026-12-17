@@ -64,9 +64,68 @@ async function loadCandidates(){
   el.innerHTML=`<div class="headrow"><div><strong>${esc(c.product_title)}</strong><div class="note">${esc(c.source_name)} · ${esc(c.category||"Sem categoria")} · Preço observado: ${c.observed_price==null?"não informado":"R$ "+Number(c.observed_price).toFixed(2).replace(".",",")}</div></div><span class="pill">${esc(c.research_status)}</span></div>
   <div class="note" style="margin-top:12px">Fonte: <a href="${esc(c.source_url)}" target="_blank" rel="noopener">abrir pesquisa</a> · Observado em: ${c.researched_at?new Date(c.researched_at).toLocaleString("pt-BR"):"data não informada"}</div>
   <div class="note" style="margin-top:8px">Preço observado é referência de pesquisa, não confirmação de preço/estoque ou comissão no programa de afiliados.</div>
+  ${c.research_status==="needs_affiliate_check"?`<details style="margin-top:14px"><summary><strong>Dados comerciais confirmados no painel da loja</strong></summary>
+  <div class="formgrid" style="margin-top:12px">
+   <label>Programa afiliado<select data-field="affiliate_store_slug"><option value="">Selecione</option><option value="amazon-brasil">Amazon Brasil</option><option value="mercado-livre">Mercado Livre</option><option value="shopee-brasil">Shopee Brasil</option></select></label>
+   <label>Preço atual confirmado (R$)<input data-field="verified_price" type="number" min="0.01" step="0.01" placeholder="Ex.: 149,90"></label>
+   <label>Comissão (%)<input data-field="commission_rate" type="number" min="0.01" step="0.01" placeholder="Preencha percentual ou valor"></label>
+   <label>Comissão em R$<input data-field="commission_amount" type="number" min="0.01" step="0.01" placeholder="Alternativa ao percentual"></label>
+   <label>URL original do produto<input data-field="product_url" type="url" placeholder="https://..." value="${esc(c.product_url||c.source_url)}"></label>
+   <label>Link afiliado individual<input data-field="affiliate_url" type="url" placeholder="Link gerado no painel oficial"></label>
+   <label>Disponibilidade<select data-field="availability"><option value="">Não confirmada</option><option value="available">Disponível</option><option value="unavailable">Indisponível</option></select></label>
+   <label>Data/hora da conferência do produto<input data-field="product_verified_at" type="datetime-local"></label>
+   <label>Data/hora da conferência do link afiliado<input data-field="affiliate_verified_at" type="datetime-local"></label>
+  </div>
+  <label style="display:block;margin-top:10px">Observações da conferência<textarea data-field="reviewer_notes" rows="2" style="width:100%"></textarea></label>
+  <button type="button" data-action="approve" style="margin-top:12px">Salvar dados e validar oferta</button>
+  <p class="note">Só preencha com dados realmente conferidos no painel oficial. Não use preço observado como preço confirmado.</p></details>`:c.created_offer_id?`<button type="button" data-action="pin" style="margin-top:12px">Gerar rascunho e arte do Pin</button>`:''}
   <div class="note" data-msg></div>`;
   $("candidates").appendChild(el);
+  const note=el.querySelector("[data-msg]");
+  const approve=el.querySelector('[data-action="approve"]');
+  if(approve) approve.addEventListener("click",()=>saveAndApprove(c,el));
+  const pinButton=el.querySelector('[data-action="pin"]');
+  if(pinButton) pinButton.addEventListener("click",()=>createPin(c,el));
  }
+}
+async function saveAndApprove(candidate,card){
+ const val=key=>card.querySelector('[data-field="'+key+'"]')?.value.trim()||"";
+ const rate=val("commission_rate"),amount=val("commission_amount");
+ if(!rate&&!amount){card.querySelector("[data-msg]").textContent="Informe a comissão percentual ou em reais, conforme exibida no painel.";return;}
+ const toIso=v=>v?new Date(v).toISOString():null;
+ const payload={
+  affiliate_store_slug:val("affiliate_store_slug"),product_url:val("product_url"),affiliate_url:val("affiliate_url"),
+  verified_price:val("verified_price")?Number(val("verified_price")):null,
+  commission_rate:rate?Number(rate):null,commission_amount:amount?Number(amount):null,
+  availability:val("availability"),product_verified_at:toIso(val("product_verified_at")),
+  affiliate_verified_at:toIso(val("affiliate_verified_at")),reviewer_notes:val("reviewer_notes")
+ };
+ if(!payload.affiliate_store_slug||!payload.product_url||!payload.affiliate_url||!payload.verified_price||!payload.availability||!payload.product_verified_at||!payload.affiliate_verified_at){
+  card.querySelector("[data-msg]").textContent="Faltam dados obrigatórios. Confirme URLs, preço, disponibilidade e as duas datas.";return;
+ }
+ const button=card.querySelector('[data-action="approve"]');button.disabled=true;button.textContent="Validando…";
+ try{
+  const {error:updateError}=await db.from("product_research_candidates").update(payload).eq("id",candidate.id);
+  if(updateError)throw updateError;
+  const {data,error}=await db.functions.invoke("approve-candidate",{body:{candidate_id:candidate.id}});
+  if(error)throw error;
+  if(data?.error)throw new Error(data.error);
+  card.querySelector("[data-msg]").textContent="Oferta validada e criada no catálogo.";
+  await load();
+ }catch(e){card.querySelector("[data-msg]").textContent=e.message||"Não foi possível validar a oferta.";}
+ finally{button.disabled=false;button.textContent="Salvar dados e validar oferta";}
+}
+async function createPin(candidate,card){
+ const button=card.querySelector('[data-action="pin"]');button.disabled=true;button.textContent="Gerando…";
+ try{
+  const {data,error}=await db.functions.invoke("generate-pin-draft",{body:{offer_id:candidate.created_offer_id}});
+  if(error)throw error;if(data?.error)throw new Error(data.error);
+  if(!data?.pin)throw new Error("O backend não retornou o rascunho do Pin.");
+  await makeArtwork(data.pin,candidate);
+  card.querySelector("[data-msg]").textContent="Rascunho e arte gerados. Nada foi publicado no Pinterest.";
+  await load();
+ }catch(e){card.querySelector("[data-msg]").textContent=e.message||"Não foi possível gerar o Pin.";}
+ finally{button.disabled=false;button.textContent="Gerar rascunho e arte do Pin";}
 }
 async function makeArtwork(pin,candidate){
  const canvas=document.createElement("canvas");canvas.width=1000;canvas.height=1500;const ctx=canvas.getContext("2d");
