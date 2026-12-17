@@ -8,7 +8,7 @@
 - Há 10 candidatos de pesquisa no banco; todos seguem como `needs_affiliate_check`.
 - Ainda não há produtos comerciais, ofertas, Pins nem eventos de desempenho registrados.
 - As Edge Functions estão implantadas, mas a operação completa não foi validada ponta a ponta.
-- A rotina diária do ChatGPT está configurada para 08:00 (America/Sao_Paulo). Na última consulta de histórico, em 17/12/2026, não havia execução registrada.
+- A rotina diária do ChatGPT está configurada para 08:00 (America/Sao_Paulo). Na consulta de 17/12/2026, não havia execução registrada.
 - A publicação automática depende de aprovações, credenciais e integrações oficiais ainda não confirmadas.
 
 ## Infraestrutura e dados
@@ -42,6 +42,13 @@ Nenhum dos 10 candidatos tem, na auditoria anterior, link afiliado e validação
 - O bucket Storage `pin-creatives` permite leitura pública e gravação/alteração/exclusão somente pelo administrador autenticado.
 - O alerta de segurança remanescente é a proteção contra senhas vazadas desativada no Supabase Auth: https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection
 
+### Ajuste de desempenho aplicado em 17/12/2026
+
+- O linter apontou dois índices UNIQUE idênticos em `product_research_candidates`, ambos sobre `(source_name, source_url, product_title)`.
+- Foi removido o índice redundante `product_research_candidates_source_product_uidx`; foi preservado `product_research_candidates_source_page_product_key`.
+- A consulta posterior confirmou que resta apenas um índice UNIQUE com essa definição.
+- Após a correção, a auditoria do Supabase não apontou mais o alerta de índice duplicado. O alerta de proteção contra senhas vazadas continua ativo.
+
 ## Edge Functions implantadas
 
 Consulta de implantação em 17/12/2026:
@@ -66,6 +73,7 @@ As funções administrativas exigem sessão/JWT e verificações de autorizaçã
 - A versão simplificada foi recuperada do GitHub, mas não há confirmação de teste visual no navegador após a última alteração.
 - Login depende da conta administrativa do Supabase e de um JWT atualizado com o claim administrativo.
 - O painel não deve ser tratado como sistema de publicação automática.
+- Auditoria do código em 17/12: o HTML usa uma chave publishable no cliente, autenticação por e-mail/senha e consulta à função `is_garimpo_admin()` antes de exibir os dados. Não foi realizado login nem teste visual autenticado nesta auditoria.
 
 ## Programas de afiliados e dependências
 
@@ -107,7 +115,7 @@ As funções administrativas exigem sessão/JWT e verificações de autorizaçã
 - A rotina deve pesquisar fontes públicas legítimas, deduplicar candidatos e tentar registrar evidências no Supabase quando houver acesso de escrita.
 - Deve separar explicitamente pesquisado, gravado, validado, oferta criada, Pin preparado e publicado.
 - Não pode inventar preço, estoque, comissão ou link afiliado; não pode contornar login, CAPTCHA, bloqueios ou termos das plataformas.
-- A última consulta de histórico, em 17/12/2026, retornou zero execuções registradas. Portanto, não há evidência de execução bem-sucedida da automação até essa auditoria.
+- A consulta ao histórico em 17/12/2026 retornou zero execuções registradas. Portanto, não há evidência de execução bem-sucedida da automação até essa auditoria.
 - A rotina do ChatGPT não deve ser confundida com um agendador independente no Supabase.
 
 ## Critérios para avançar sem intervenção manual do usuário
