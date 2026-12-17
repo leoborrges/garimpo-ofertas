@@ -118,3 +118,14 @@ Foi criado o guia `docs/operacao-semiautomatica.md` para iniciar com pesquisa e 
 - Amazon: [Creators API](https://associados.amazon.com.br/creatorsapi/docs/en-us/introduction) — exige ao menos 10 vendas qualificadas nos últimos 30 dias, aceitação no programa e credenciais.
 - Mercado Livre: [documentação oficial de aplicações](https://developers.mercadolivre.com.br/pt_br/publicacao-de-produtos/crie-uma-aplicacao-no-mercado-livre) — informa que APIs de gestão de afiliados não estão disponíveis. Links afiliados devem ser gerados no painel oficial.
 - Shopee: perfil afiliado está ativo, mas a Open API e suas credenciais ainda não foram liberadas/confirmadas.
+
+
+## Ajuste de operação autônoma — 17/12/2026
+
+- O painel administrativo foi simplificado para acompanhamento: a fila exibe candidatos, fonte, preço observado e data da pesquisa, sem formulários para o usuário preencher preço, comissão, disponibilidade ou links.
+- A interface não oferece mais botões para conversão manual, rejeição manual ou geração manual de Pins a partir de candidatos. Isso evita sugerir que o usuário deve executar a etapa operacional.
+- As permissões SQL para o papel `authenticated` foram concedidas nas sete tabelas operacionais; o acesso continua condicionado às políticas RLS de administrador já existentes. A verificação de grants confirmou SELECT/INSERT/UPDATE/DELETE para `authenticated`; grants não substituem RLS.
+- A automação diária foi atualizada para tentar pesquisar, deduplicar, gravar e validar automaticamente apenas com evidência pública/oficial disponível. Ela deve separar o que foi pesquisado, gravado, validado e publicado e não pode inventar comissões ou links afiliados.
+- A automação diária permanece ativa para 08:00 (America/Sao_Paulo), mas a consulta de histórico em 17/12/2026 ainda não mostrava nenhuma execução registrada. Portanto, não há evidência de que a rotina já tenha executado com sucesso.
+- Bloqueios externos que não podem ser removidos por alterações no código: acesso Amazon Creators/PA API; geração oficial de links individuais do Mercado Livre; credenciais/API da Shopee; aprovação Pinterest Standard Access e escopos de escrita.
+- Ainda não há teste ponta a ponta que comprove pesquisa automática gravada, validação afiliada, criação de oferta, geração de arte, publicação Pinterest e captura de vendas. Esses itens permanecem não comprovados.
