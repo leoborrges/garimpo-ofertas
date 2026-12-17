@@ -28,14 +28,16 @@ A função exige JWT válido do projeto no cabeçalho `Authorization: Bearer <JW
 }
 ```
 
-Campos obrigatórios: `store_slug`, `title`, `product_url`.
+Campos obrigatórios: `store_slug` e `title`. Para Amazon, informe ASIN válido; para Mercado Livre e Shopee, `product_url` é obrigatório.
 Lojas cadastradas: `amazon-brasil`, `mercado-livre`, `shopee-brasil`.
 
 ## Regras
 
 - Atualiza o produto existente quando encontra o mesmo ID externo (ou URL, se não houver ID).
 - Cria ou atualiza o produto na tabela `products`.
-- Se receber `affiliate_url`, cria um registro em `offers` com status `pending_review`.
+- Se receber `affiliate_url`, cria um registro em `offers` com status `pending`.
 - Calcula o desconto somente quando o preço anterior é maior que o atual.
 - Não busca preços sozinho nem confirma comissão. Os dados recebidos precisam ser conferidos na loja antes de publicar.
 - A função usa a service-role key apenas no ambiente seguro do Supabase; ela não deve ser exposta ao cliente.
+
+Estado: função implantada; teste ponta a ponta ainda pendente.
