@@ -95,4 +95,4 @@ A tabela `product_research_candidates` agora também possui campos separados par
 
 A pesquisa pública continua sendo apenas uma fila de candidatos. Um candidato só pode avançar para oferta quando os dados do programa afiliado forem confirmados e registrados. O preço observado em ranking externo não deve ser copiado como preço verificado.
 
-Não há ainda uma interface administrativa autenticada para essa revisão nem conversão automática validada. A inclusão desses campos prepara o fluxo e mantém a separação entre pesquisa e oferta comercial.
+Não há ainda uma interface administrativa autenticada para essa revisão nem conversão automática validada. A auditoria de 17/12/2026 confirmou que as tabelas consultadas não possuem políticas RLS específicas; portanto, não liberar acesso de escrita para `authenticated` sem antes definir e validar uma regra de administrador. A inclusão desses campos prepara o fluxo e mantém a separação entre pesquisa e oferta comercial.
