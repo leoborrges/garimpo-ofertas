@@ -1,14 +1,14 @@
 # Estado operacional — Garimpo de Ofertas
 
-Atualizado em 17/12/2026.
+Atualizado em 17/12/2026 — auditoria de continuidade.
 
 Este documento separa o que está implantado do que ainda depende de aprovação, credenciais ou teste real.
 
 ## Infraestrutura
 
 - Supabase: projeto ativo em São Paulo.
-- Banco: tabelas `stores`, `affiliate_profiles`, `products`, `offers`, `pin_contents` e `performance_events`.
-- RLS habilitado nas seis tabelas.
+- Banco: tabelas `stores`, `affiliate_profiles`, `products`, `offers`, `pin_contents`, `performance_events` e `product_research_candidates`.
+- RLS habilitado nas tabelas públicas, incluindo `product_research_candidates`. A auditoria atual não encontrou políticas RLS nas tabelas operacionais consultadas; sem políticas, o acesso via roles comuns permanece negado por padrão.
 - As tabelas de produtos, ofertas e Pins estão vazias neste momento.
 - Repositório e site institucional: https://github.com/leoborrges/garimpo-ofertas
 - Site: https://leoborrges.github.io/garimpo-ofertas/
@@ -85,9 +85,12 @@ Foi criado o guia `docs/operacao-semiautomatica.md` para iniciar com pesquisa e 
 ## Pesquisa e validação de candidatos — 17/12/2026
 
 - Tabela `product_research_candidates` criada para separar pesquisa pública de ofertas comerciais.
-- Há 10 candidatos registrados na última conferência.
+- Há 10 candidatos registrados na auditoria de 17/12/2026.
 - Foi criada chave única para evitar duplicatas por fonte, página e produto.
 - Foram adicionados campos para loja afiliada, URL do produto, URL afiliada, preço e comissão verificados, disponibilidade, datas de validação e referências aos registros operacionais de produto/oferta.
 - A tabela mantém RLS habilitado e sem acesso público para anon/authenticated.
 - A rotina diária “Garimpo diário de produtos” está ativa, com próxima execução prevista para 18/12/2026 às 08:00 (America/Sao_Paulo). Ainda não há execução registrada.
+- Auditoria do banco em 17/12/2026: 10 candidatos; 0 com link afiliado e validação registrados; 0 produtos; 0 ofertas; 0 Pins.
+- Nenhuma política RLS foi encontrada nas tabelas `product_research_candidates`, `products`, `offers` e `pin_contents` consultadas. Isso mantém o bloqueio padrão para `anon`/`authenticated`, mas também significa que uma interface administrativa ainda precisa de uma estratégia explícita de autorização antes de receber permissões.
+- Não foi criada conversão automática de candidato em oferta: ainda não há candidatos comerciais validados.
 - A pesquisa pública não confirma comissão nem link afiliado. Os 10 candidatos permanecem pendentes de validação.
