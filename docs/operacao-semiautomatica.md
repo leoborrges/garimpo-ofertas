@@ -78,3 +78,21 @@ Se não houver resultado, ajustar seleção de produtos, criativos e palavras-ch
 - A função de rascunho não gera a arte final nem publica no Pinterest.
 - Publicação automática e coleta automática de métricas dependem de acesso e testes das integrações.
 - O banco ainda não tem produtos, ofertas ou Pins reais cadastrados na última verificação.
+
+
+## Validação de candidato antes de virar oferta
+
+A tabela `product_research_candidates` agora também possui campos separados para:
+- loja do programa afiliado;
+- URL específica do produto;
+- URL afiliada;
+- preço verificado;
+- comissão percentual ou em valor;
+- disponibilidade;
+- datas de verificação do produto e do vínculo afiliado;
+- observações da revisão;
+- referências ao produto e à oferta criados no catálogo operacional.
+
+A pesquisa pública continua sendo apenas uma fila de candidatos. Um candidato só pode avançar para oferta quando os dados do programa afiliado forem confirmados e registrados. O preço observado em ranking externo não deve ser copiado como preço verificado.
+
+Não há ainda uma interface administrativa autenticada para essa revisão nem conversão automática validada. A inclusão desses campos prepara o fluxo e mantém a separação entre pesquisa e oferta comercial.
