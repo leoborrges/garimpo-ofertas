@@ -27,7 +27,7 @@ ASIN e título são obrigatórios. Preço, preço anterior, imagem, marca e cate
 - Busca o perfil ativo de afiliado Amazon no banco.
 - Monta o link com o tracking ID cadastrado.
 - Insere ou atualiza o produto pelo ASIN.
-- Cria uma oferta com status `pending_review`.
+- Cria uma oferta com status `pending`.
 
 ## Limitações
 
