@@ -1,6 +1,6 @@
 # Operação semiautomática — Garimpo de Ofertas
 
-Atualizado em 17/12/2026 — auditoria de continuidade.
+Atualizado em 17/12/2026 — revisão de continuidade.
 
 ## Objetivo
 
