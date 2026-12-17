@@ -30,6 +30,7 @@ Este documento separa o que está implantado do que ainda depende de aprovação
 ### Amazon Brasil
 - Tracking ID cadastrado: `garimpotechla-20`.
 - Link de afiliado pode ser montado a partir de ASIN.
+- A Creators API exige conta Amazon Associates aceita e pelo menos 10 vendas qualificadas nos últimos 30 dias, além de solicitação e credenciais.
 - Acesso à API de produtos não está disponível/confirmado.
 - Preço, estoque, imagem e comissão precisam ser conferidos na fonte antes da publicação.
 
@@ -37,8 +38,8 @@ Este documento separa o que está implantado do que ainda depende de aprovação
 - Perfil de afiliado cadastrado.
 - Aplicativo de desenvolvedor estava em análise na última confirmação.
 - Busca pública retornou HTTP 403 no teste anterior.
-- OAuth ainda precisa ser concluído e testado.
-- Não considerar a geração de links individuais validada.
+- A documentação oficial consultada em 17/12/2026 informa que as APIs de gestão de afiliados não estão disponíveis. A geração do link individual deve continuar pelo Gerador de Links do painel de afiliados, sem automatizar sessão ou contornar o painel.
+- O aplicativo de desenvolvedor comum não libera, por si só, geração de links afiliados.
 
 ### Shopee
 - Perfil cadastrado.
@@ -49,13 +50,14 @@ Este documento separa o que está implantado do que ainda depende de aprovação
 ## Pinterest
 - Conta Business e boards configurados.
 - Aplicativo criado e solicitação de acesso Trial enviada.
-- Aprovação e escopos de publicação ainda não confirmados.
+- A solicitação Trial ainda está pendente no último estado conhecido. Pela documentação oficial, Pins criados com Trial ficam em sandbox e só são visíveis ao criador; para publicação pública em produção, será necessário Standard Access.
+- A criação de Pins exige escopos `boards:read`, `boards:write`, `pins:read` e `pins:write`.
 - Nenhum Pin foi publicado pela integração.
 
 ## Próximas etapas bloqueantes
 
-1. Confirmar aprovação/acesso da API do Pinterest e escopos que permitem criar Pins.
-2. Implementar OAuth completo do Mercado Livre após aprovação e configuração segura das credenciais.
+1. Aguardar aprovação Trial do Pinterest, validar criação em sandbox e solicitar Standard Access com vídeo demonstrativo e escopos de leitura/escrita.
+2. Manter a geração do link do Mercado Livre pelo painel oficial até existir API oficial de afiliados disponível.
 3. Confirmar acesso oficial à API da Shopee.
 4. Definir fonte oficial disponível para catálogo e preço Amazon.
 5. Executar teste ponta a ponta com um produto real e conferir o link de afiliado na plataforma.
@@ -108,3 +110,11 @@ Foi criado o guia `docs/operacao-semiautomatica.md` para iniciar com pesquisa e 
 - O painel cria arte PNG vertical em modelo de marca, tenta usar a imagem do produto quando a origem permite CORS, envia a arte ao Storage e associa a URL ao rascunho.
 - A auditoria de segurança após os ajustes deixou de apontar execução pública da função de autorização. Permanece o alerta de proteção contra senhas vazadas desativada no Supabase Auth.
 - Ainda não foi realizado teste de login no navegador nem conversão de um candidato real. A conta precisa entrar novamente para receber um JWT com o claim administrativo atualizado.
+
+
+## Dependências externas confirmadas em documentação oficial — 17/12/2026
+
+- Pinterest: [níveis de acesso](https://developer.pinterest.com/docs/key-concepts/access-tiers/) — Trial cria Pins em sandbox, visíveis somente ao criador; Standard Access é recomendado para produção. [Escopos para criar Pins](https://developer.pinterest.com/docs/work-with-organic-content-and-users/create-boards-and-pins/).
+- Amazon: [Creators API](https://associados.amazon.com.br/creatorsapi/docs/en-us/introduction) — exige ao menos 10 vendas qualificadas nos últimos 30 dias, aceitação no programa e credenciais.
+- Mercado Livre: [documentação oficial de aplicações](https://developers.mercadolivre.com.br/pt_br/publicacao-de-produtos/crie-uma-aplicacao-no-mercado-livre) — informa que APIs de gestão de afiliados não estão disponíveis. Links afiliados devem ser gerados no painel oficial.
+- Shopee: perfil afiliado está ativo, mas a Open API e suas credenciais ainda não foram liberadas/confirmadas.
