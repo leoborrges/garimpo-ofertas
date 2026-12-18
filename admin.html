@@ -46,7 +46,7 @@ $("filter").onchange=loadCandidates;
 async function load(){
  const [{count:c},{count:v},{count:o},{count:p}]=await Promise.all([
  db.from("product_research_candidates").select("*",{count:"exact",head:true}),
- db.from("product_research_candidates").select("*",{count:"exact",head:true}).not("affiliate_url","is",null).not("affiliate_verified_at","is",null),
+ db.from("product_research_candidates").select("*",{count:"exact",head:true}).eq("research_status","approved_for_offer"),
  db.from("offers").select("*",{count:"exact",head:true}),
  db.from("pin_contents").select("*",{count:"exact",head:true})
  ]);
