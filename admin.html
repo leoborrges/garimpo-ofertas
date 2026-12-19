@@ -30,6 +30,9 @@ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const isoNow=()=>new Date().toISOString();
+const FRESH_HOURS=24;
+const isFresh=t=>!!t && Number.isFinite(new Date(t).getTime()) && (Date.now()-new Date(t).getTime())<=FRESH_HOURS*3600000 && new Date(t).getTime()<=Date.now()+5*60000;
+const ageLabel=t=>!t?"sem data":(Date.now()-new Date(t).getTime()<0?"data futura":Math.floor((Date.now()-new Date(t).getTime())/3600000)+"h atrás");
 function msg(t,cls="note"){ $("globalMsg").className=cls;$("globalMsg").textContent=t; }
 async function boot(){
  const {data:{session}}=await db.auth.getSession();
@@ -54,16 +57,20 @@ async function load(){
  await Promise.all([loadCandidates(),loadPins()]);
 }
 async function loadCandidates(){
- const f=$("filter").value;let q=db.from("product_research_candidates").select("*").order("researched_at",{ascending:false}).limit(100);
- if(f!=="all")q=q.eq("research_status",f);
- const {data,error}=await q;if(error){msg(error.message,"error");return;}
+ const f=$("filter").value;
+ const {data,error}=await db.from("product_research_candidates").select("*").order("researched_at",{ascending:false}).limit(100);
+ if(error){msg(error.message,"error");return;}
+ const rows=(data||[]).map(c=>({...c,_stale:!isFresh(c.researched_at)}));
+ const visible=rows.filter(c=>f==="all" || (f==="stale"?c._stale:c.research_status===f));
  $("candidates").innerHTML="";
- if(!data?.length){$("candidates").textContent="Nenhum candidato nesta fila.";return;}
- for(const c of data){
+ if(!visible.length){$("candidates").textContent="Nenhum candidato nesta fila.";return;}
+ for(const c of visible){
   const el=document.createElement("article");el.className="candidate";
-  el.innerHTML=`<div class="headrow"><div><strong>${esc(c.product_title)}</strong><div class="note">${esc(c.source_name)} · ${esc(c.category||"Sem categoria")} · Preço observado: ${c.observed_price==null?"não informado":"R$ "+Number(c.observed_price).toFixed(2).replace(".",",")}</div></div><span class="pill">${esc(c.research_status)}</span></div>
-  <div class="note" style="margin-top:12px">Fonte: <a href="${esc(c.source_url)}" target="_blank" rel="noopener">abrir pesquisa</a> · Observado em: ${c.researched_at?new Date(c.researched_at).toLocaleString("pt-BR"):"data não informada"}</div>
-  <div class="note" style="margin-top:8px">Preço observado é referência de pesquisa, não confirmação de preço/estoque ou comissão no programa de afiliados.</div>
+  const freshness=c._stale?"DESATUALIZADO":"PESQUISA RECENTE";
+  const freshnessStyle=c._stale?"background:#fff0e8;color:#8a4b2a":"background:#eaf5e9;color:#2c713c";
+  el.innerHTML=`<div class="headrow"><div><strong>${esc(c.product_title)}</strong><div class="note">${esc(c.source_name)} · ${esc(c.category||"Sem categoria")} · Preço observado: ${c.observed_price==null?"não informado":"R$ "+Number(c.observed_price).toFixed(2).replace(".",",")}</div></div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><span class="pill">${esc(c.research_status)}</span><span class="pill" style="${freshnessStyle}">${freshness}</span></div></div>
+  <div class="note" style="margin-top:12px">Fonte: <a href="${esc(c.source_url)}" target="_blank" rel="noopener">abrir pesquisa</a> · Observado em: ${c.researched_at?new Date(c.researched_at).toLocaleString("pt-BR"):"data não informada"} · ${ageLabel(c.researched_at)}</div>
+  <div class="note" style="margin-top:8px">${c._stale?"Pesquisa com mais de 24 horas: não usar este preço para decisão comercial.":"Pesquisa com menos de 24 horas; ainda não confirma preço/estoque ou comissão."}</div>
   ${c.research_status==="needs_affiliate_check"?`<details style="margin-top:14px"><summary><strong>Dados comerciais confirmados no painel da loja</strong></summary>
   <div class="formgrid" style="margin-top:12px">
    <label>Programa afiliado<select data-field="affiliate_store_slug"><option value="">Selecione</option><option value="amazon-brasil">Amazon Brasil</option><option value="mercado-livre">Mercado Livre</option><option value="shopee-brasil">Shopee Brasil</option></select></label>
@@ -78,10 +85,9 @@ async function loadCandidates(){
   </div>
   <label style="display:block;margin-top:10px">Observações da conferência<textarea data-field="reviewer_notes" rows="2" style="width:100%"></textarea></label>
   <button type="button" data-action="approve" style="margin-top:12px">Salvar dados e validar oferta</button>
-  <p class="note">Só preencha com dados realmente conferidos no painel oficial. Não use preço observado como preço confirmado.</p></details>`:c.created_offer_id?`<button type="button" data-action="pin" style="margin-top:12px">Gerar rascunho e arte do Pin</button>`:''}
+  <p class="note">Só preencha com dados realmente conferidos no painel oficial. Não use preço observado como preço confirmado.</p></details>`:c.created_offer_id?`<button type="button" data-action="pin" style="margin-top:12px">Gerar rascunho e arte do Pin</button>`:""}
   <div class="note" data-msg></div>`;
   $("candidates").appendChild(el);
-  const note=el.querySelector("[data-msg]");
   const approve=el.querySelector('[data-action="approve"]');
   if(approve) approve.addEventListener("click",()=>saveAndApprove(c,el));
   const pinButton=el.querySelector('[data-action="pin"]');
@@ -100,6 +106,10 @@ async function saveAndApprove(candidate,card){
   availability:val("availability"),product_verified_at:toIso(val("product_verified_at")),
   affiliate_verified_at:toIso(val("affiliate_verified_at")),reviewer_notes:val("reviewer_notes")
  };
+ if(!isFresh(payload.product_verified_at)||!isFresh(payload.affiliate_verified_at)){
+  card.querySelector("[data-msg]").textContent="Validação bloqueada: preço/estoque e link afiliado precisam ter sido conferidos nas últimas 24 horas.";
+  return;
+ }
  if(!payload.affiliate_store_slug||!payload.product_url||!payload.affiliate_url||!payload.verified_price||!payload.availability||!payload.product_verified_at||!payload.affiliate_verified_at){
   card.querySelector("[data-msg]").textContent="Faltam dados obrigatórios. Confirme URLs, preço, disponibilidade e as duas datas.";return;
  }
