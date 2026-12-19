@@ -146,3 +146,47 @@ As funções administrativas exigem sessão/JWT e verificações de autorizaçã
 - Captura de cliques, vendas e comissões.
 
 **Conclusão:** a base técnica e a fila de pesquisa existem, mas o Garimpo ainda não está operando como uma máquina afiliada autônoma de ponta a ponta. Os bloqueios principais são acesso oficial às plataformas, validação comercial e histórico de execução comprovado.
+
+
+## Adendo de execução — 19/12/2026
+
+### Pesquisa e gravação
+
+- Consulta realizada em páginas públicas atuais de varejistas brasileiros, priorizando tecnologia e eletrônicos.
+- Novo candidato registrado em `product_research_candidates`: **Smartphone Samsung Galaxy A57 5G 256GB Cinza, 8GB RAM**, loja Vivo, URL individual https://store.vivo.com.br/smartphone-samsung-galaxy-a57-5g-256gb-cinza-8gb-ram-tela-6-7-cam-traseira-50-12-5mp-frontal-12mp/p/TGSA609C/.
+- A página individual da Vivo apresentou R$ 2.459,00 (de R$ 2.999,00), em até 12x de R$ 204,91 sem juros. Outra página promocional da própria Vivo exibiu R$ 2.399,00; os valores foram mantidos como observações de URLs/contextos diferentes, sem consolidar o menor valor como preço verificado.
+- A disponibilidade depende de CEP e não foi confirmada. A busca não apresentou avaliações verificáveis para esse SKU. Não foi encontrado link afiliado nem comissão oficial.
+- Registro inserido com status `needs_affiliate_check`; nenhum campo de preço verificado, disponibilidade ou afiliado foi preenchido.
+- Outros achados públicos não foram adicionados: página de ranking do Magalu tinha vendedor marketplace (Negociun Oficial), e resultados de listagem do Mercado Livre não substituem confirmação de link afiliado individual.
+
+### Contagem confirmada no Supabase em 19/12/2026
+
+| Registro | Quantidade |
+|---|---:|
+| Candidatos | 14 |
+| Candidatos `needs_affiliate_check` | 14 |
+| Candidatos aprovados | 0 |
+| Produtos | 0 |
+| Ofertas | 0 |
+| Pins | 0 |
+| Eventos de desempenho | 0 |
+
+### Auditoria técnica desta execução
+
+- A chave única `(source_name, source_url, product_title)` continua presente; o upsert do novo candidato foi executado com `ON CONFLICT` sobre essa chave.
+- Foram inspecionadas as funções `approve-candidate`, `generate-amazon-link`, `generate-pin-draft` e `search-mercadolivre`. A aprovação exige dados comerciais e datas de verificação; a geração de Pin exige oferta verificada e URL afiliada; a função Amazon monta URL por ASIN e tracking ID, mas não confirma elegibilidade nem comissão.
+- As sete políticas RLS operacionais consultadas continuam condicionadas a `is_garimpo_admin()` para `authenticated`. Os índices consultados incluem a chave única de deduplicação.
+- A consulta de logs de Edge Functions não pôde ser feita porque a tabela solicitada não existe no conjunto de logs consultado; foram identificadas fontes `pgbouncer_logs` e `postgres_logs`. Não se afirma auditoria de logs de execução das funções.
+- Nenhuma alteração de código de aplicação foi feita nesta execução. Este adendo atualiza a documentação operacional com os números e evidências atuais; não altera dados históricos das seções anteriores.
+
+### Resultado de afiliados e Pinterest
+
+- Nenhuma oferta foi aprovada, nenhum rascunho de Pin foi criado e nenhuma arte foi gerada ou publicada.
+- Amazon: tracking ID cadastrado, mas não foi confirmada API de catálogo ou comissão para o produto pesquisado.
+- Mercado Livre: resultados públicos de produto não são links afiliados; não foi confirmado endpoint oficial de geração de link individual.
+- Shopee: não há credencial/API autorizada nem tracking ID operacional disponível no banco.
+- Pinterest: Standard Access e permissões `pins:write`/`boards:write` não foram confirmadas; não houve publicação.
+
+### Próximo avanço autônomo
+
+Continuar buscando páginas individuais com produto e preço observáveis, sem promover preço público a preço comercial validado. Investigar caminhos oficiais de afiliados e preparar conteúdo somente depois de obter uma oferta que satisfaça todos os critérios de validação.
