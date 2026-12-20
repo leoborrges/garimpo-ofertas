@@ -190,3 +190,37 @@ As funções administrativas exigem sessão/JWT e verificações de autorizaçã
 ### Próximo avanço autônomo
 
 Continuar buscando páginas individuais com produto e preço observáveis, sem promover preço público a preço comercial validado. Investigar caminhos oficiais de afiliados e preparar conteúdo somente depois de obter uma oferta que satisfaça todos os critérios de validação.
+
+
+## Execução autônoma — 20/12/2026
+
+### Pesquisa e gravação no Supabase
+
+Foram consultadas páginas individuais da loja oficial Vivo. Dois candidatos novos foram inseridos por upsert na chave única `(source_name, source_url, product_title)`:
+
+1. **Tablet Lenovo Tab M9 Wi-Fi, 4 GB RAM, 64 GB, 9 pol., prata** — URL https://store.vivo.com.br/tablet-lenovo-tab-m9-wi-fi-4gb-ram-64gb-tela-9-octa-core-android-cam-traseira-8mp-frontal-2mp-prata/p/22022057. Preço observado R$ 599,00 (de R$ 1.099,00), em até 6x de R$ 99,83 sem juros. Avaliação exibida 4,8/5 em 4 avaliações. A página pede CEP para verificar disponibilidade; estoque não confirmado. Observado em 20/12/2026. Fonte: página individual oficial da Vivo.
+2. **Tablet Samsung Galaxy Tab A9+ Wi-Fi, 4 GB RAM, 64 GB, 11 pol., cinza** — URL https://store.vivo.com.br/tablet-samsung-galaxy-tab-a9-wi-fi-4gb-ram-64gb-tela-11-android-cam-traseira-8mp-frontal-8mp-cinza/p/22022072. Preço observado R$ 849,00 (de R$ 1.399,00), em até 6x de R$ 141,50 sem juros. Avaliação exibida 5,0/5 em 5 avaliações. A página solicita CEP para prazo/entrega; estoque não confirmado. Há comentário de cliente datado de 23/10/2026. Observado em 20/12/2026. Fonte: página individual oficial da Vivo.
+
+Os dois registros foram gravados como `needs_affiliate_check`. Imagens não foram extraídas nesta consulta. Não foram preenchidos `verified_price`, `availability`, URLs afiliadas, comissão ou datas de validação comercial.
+
+### Contagem confirmada no banco após a gravação
+
+- Candidatos: 16; todos `needs_affiliate_check`.
+- Produtos: 0; ofertas: 0; Pins: 0; eventos de desempenho: 0.
+- RLS habilitado nas sete tabelas operacionais verificadas, cada uma com uma política.
+- A chave única de deduplicação `(source_name, source_url, product_title)` está presente. Não foi necessário criar nem remover índices.
+
+### Código e integrações
+
+- Confirmado no código atual do painel o botão de revalidação de candidatos do Mercado Livre, chamando `revalidate-mercadolivre-candidate` com o ID do candidato.
+- Confirmadas como ACTIVE as Edge Functions listadas pelo Supabase, incluindo `search-mercadolivre` v4, `generate-pin-draft` v5, `approve-candidate` v3 e `revalidate-mercadolivre-candidate` v1. Status ACTIVE não equivale a teste autenticado ponta a ponta.
+- A função `generate-pin-draft` exige JWT, claim administrativo, oferta com status `verified` e URL afiliada; cria ou atualiza um rascunho, sem publicar no Pinterest.
+- Não foi feita alteração de código nesta execução: a inspeção não demonstrou defeito seguro a corrigir sem teste autenticado. Não foi possível verificar logs de invocação nem fazer teste com sessão administrativa nesta execução.
+
+### Resultado comercial e publicação
+
+Nenhuma oferta, rascunho de Pin, arte ou publicação foi criada. A disponibilidade dos dois tablets depende de CEP. Não há link afiliado individual nem comissão comprovados para esses produtos. O acesso à Creators API Amazon, geração oficial de link individual no Mercado Livre, credenciais Shopee e Standard Access/permissões de escrita Pinterest continuam sem confirmação nesta execução.
+
+### Próximo avanço
+
+Priorizar a confirmação do caminho oficial de link afiliado por plataforma e o teste autenticado da busca Mercado Livre/revalidação. Não promover candidatos a ofertas até haver evidência de preço, disponibilidade, link e comissão exigidos pelo fluxo.
