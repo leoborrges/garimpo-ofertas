@@ -224,3 +224,42 @@ Nenhuma oferta, rascunho de Pin, arte ou publicação foi criada. A disponibilid
 ### Próximo avanço
 
 Priorizar a confirmação do caminho oficial de link afiliado por plataforma e o teste autenticado da busca Mercado Livre/revalidação. Não promover candidatos a ofertas até haver evidência de preço, disponibilidade, link e comissão exigidos pelo fluxo.
+
+
+## Execução autônoma — 21/12/2026
+
+### Pesquisa e gravação no Supabase
+
+Foram consultadas páginas individuais da loja oficial Vivo a partir da listagem pública de Natal/tecnologia. Cinco candidatos foram inseridos por upsert na chave única `(source_name, source_url, product_title)`, todos preservados como `needs_affiliate_check`:
+
+1. **Samsung Galaxy Tab A11 Wi-Fi 64GB, 4GB RAM, 8,7 pol., prata** — https://store.vivo.com.br/tablet-samsung-galaxy-tab-a11-tela-8-7-wi-fi-prata-64gb-android-octa-core-4gb-ram-cam-traseira-8mp-frontal-5mp/p/22024301 — R$ 1.199,00 (de R$ 1.499,00), até 12x de R$ 99,91; 5,0/5 em 1 avaliação.
+2. **Lenovo Idea Tab Wi-Fi 128GB, 8GB RAM, 11 pol., cinza** — https://store.vivo.com.br/tablet-lenovo-idea-tab-tela-11-wi-fi-cinza-128gb-android-mediatek-8gb-ram-cam-traseira-8mp-frontal-5mp/p/22024496 — R$ 1.999,00, até 12x de R$ 166,58; sem avaliações.
+3. **Samsung Galaxy Tab S10 Lite Wi-Fi 128GB, 6GB RAM, 10,9 pol., cinza** — https://store.vivo.com.br/tablet-samsung-galaxy-tab-s10-lite-tela-10-9-wi-fi-cinza-128gb-android-6gb-cam-traseira-8mp-frontal-5mp/p/22024185 — R$ 2.599,00 (de R$ 3.099,00), até 12x de R$ 216,58; 5,0/5 em 3 avaliações.
+4. **Acer Aspire Go 15 Intel Core i3-1305U, SSD 256GB, 8GB RAM, 15,3 pol.** — https://store.vivo.com.br/notebook-acer-aspire-go-15-intel-i3-1305u-256gb-8gb-ram-tela-15-3-windows-11-cinza/p/22024075 — R$ 3.399,00, até 15x de R$ 226,60; sem avaliações.
+5. **Acer Aspire Go 15 Intel Core i5-13420H, SSD 256GB, 8GB RAM, 15,6 pol.** — https://store.vivo.com.br/notebook-acer-aspire-go-15-intel-i5-13420h-256gb-8gb-ram-tela-15-6-windows-11-cinza/p/22024085 — R$ 4.199,00 (de R$ 4.999,00), até 15x de R$ 279,93; 5,0/5 em 1 avaliação.
+
+Fonte de todos os cinco: páginas individuais da Vivo Loja Oficial, observadas em 21/12/2026. As páginas solicitam CEP para prazo/entrega ou disponibilidade regional; estoque não foi confirmado. As avaliações são sinais de demanda limitados e não equivalem a volume de vendas. Não foram extraídas imagens individuais nesta consulta. Nenhum preço foi promovido a `verified_price`; não foram preenchidos links afiliados, comissão ou datas de validação comercial.
+
+### Estado do banco e deduplicação
+
+- Os cinco upserts retornaram IDs de candidatos e status `needs_affiliate_check`.
+- A chave única `product_research_candidates_source_page_product_key` continua presente sobre `(source_name, source_url, product_title)`.
+- A consulta confirmou o índice único; contagens completas de todas as tabelas não foram retornadas pelo conector nesta consulta composta, portanto não são reproduzidas aqui como número confirmado.
+
+### Auditoria de integrações
+
+- Supabase listou as nove Edge Functions como `ACTIVE`: `revalidate-mercadolivre-candidate` v1, `save-amazon-product` v6, `generate-pin-draft` v5, `mercadolivre-oauth-callback` v3, `ingest-offer` v7, `search-mercadolivre` v4, `approve-candidate` v3, `garimpo-site` v3 e `generate-amazon-link` v3. Isso confirma implantação, não teste ponta a ponta.
+- Inspeção do código de `search-mercadolivre` confirmou verificação de JWT e claim administrativo, renovação OAuth quando o token está próximo do vencimento, persistência de tokens renovados e anotação explícita de que os resultados são URLs normais, não links afiliados. A consulta real autenticada não foi executada nesta sessão.
+- O workflow GitHub Pages continua configurado para publicar a raiz do repositório em push para `main`; nenhuma mudança de código da aplicação foi necessária nesta execução.
+
+### Ofertas, Pins e bloqueios
+
+- Nenhuma oferta foi aprovada; nenhum Pin, arte ou publicação foi criado.
+- Amazon: tracking ID previamente cadastrado, mas acesso à Creators API/PA API e comissão dos produtos não confirmados.
+- Mercado Livre: OAuth e funções implantadas; falta teste autenticado de execução e confirmação de link individual de afiliado pelo recurso oficial disponível.
+- Shopee: método oficial/credenciais autorizadas e tracking ID operacional não confirmados.
+- Pinterest: Standard Access e permissões `pins:write`/`boards:write` não confirmadas; publicação bloqueada corretamente.
+
+### Próximo passo autônomo
+
+Testar o caminho autenticado de busca e renovação OAuth do Mercado Livre quando houver sessão administrativa disponível no ambiente de execução; continuar priorizando ofertas com página individual, preço e evidência de demanda. Não criar oferta nem Pin antes da validação comercial e afiliada exigida pelo fluxo.
