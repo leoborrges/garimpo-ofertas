@@ -263,3 +263,40 @@ Fonte de todos os cinco: páginas individuais da Vivo Loja Oficial, observadas e
 ### Próximo passo autônomo
 
 Testar o caminho autenticado de busca e renovação OAuth do Mercado Livre quando houver sessão administrativa disponível no ambiente de execução; continuar priorizando ofertas com página individual, preço e evidência de demanda. Não criar oferta nem Pin antes da validação comercial e afiliada exigida pelo fluxo.
+
+
+## Execução autônoma — 22/12/2026
+
+### Pesquisa pública e gravação
+
+Consulta atualizada em páginas individuais da Vivo Loja Oficial. Dois produtos não presentes na lista de candidatos consultada foram inseridos via upsert pela chave única `(source_name, source_url, product_title)`:
+
+1. **Samsung Galaxy Tab A11+ Wi-Fi, 128GB, 6GB RAM, 11 pol., cinza** — https://store.vivo.com.br/tablet-samsung-galaxy-tab-a11-tela-11-wi-fi-cinza-128gb-android-6gb-ram-cam-traseira-8mp-frontal-5mp/p/22024765 — preço observado R$ 1.499,00 (de R$ 1.899,00), até 12x de R$ 124,91. Página individual informa 4,7/5 em 3 avaliações e comentários de clientes datados de 05/10/2026. Prazo de entrega depende de CEP; disponibilidade não confirmada.
+2. **Lenovo IdeaPad 1i, Intel Core i3-1315U, SSD 256GB, 8GB RAM, 15,6 pol., cinza** — https://store.vivo.com.br/notebook-lenovo-ideapad-1i-intel-core-i3-256gb-8gb-ram-tela-15-6-intel-uhd-graphics-windows-11-cinza/p/22024530 — preço observado R$ 3.499,00 (de R$ 3.699,00), até 15x de R$ 233,26. Página individual informa 5,0/5 em uma avaliação, datada de 05/05/2026. Prazo de entrega depende de CEP; disponibilidade não confirmada.
+
+Os dois candidatos foram retornados pelo Supabase com IDs e status `needs_affiliate_check`. Os preços são observações públicas da página da loja, não preços comerciais verificados. Não foram preenchidos disponibilidade, link afiliado, comissão ou timestamps de validação comercial.
+
+### Contagem e qualidade dos dados
+
+Antes dos novos upserts, consulta ao banco confirmou 21 candidatos, todos pendentes, zero produtos, zero ofertas, zero Pins e zero eventos de desempenho. Após os dois upserts, o total esperado passa a 23 candidatos; os dois registros retornados confirmam a gravação. A chave única foi respeitada. Os registros antigos de páginas comparadoras/rankings permanecem identificáveis como fontes não individuais; não foram apagados nem promovidos.
+
+### Auditoria de Supabase e Edge Functions
+
+- As nove Edge Functions foram listadas como `ACTIVE`: `revalidate-mercadolivre-candidate` v1, `save-amazon-product` v6, `approve-candidate` v3, `ingest-offer` v7, `garimpo-site` v3, `generate-pin-draft` v5, `generate-amazon-link` v3, `search-mercadolivre` v4 e `mercadolivre-oauth-callback` v3.
+- As sete tabelas operacionais têm uma política RLS `garimpo_admin_all` para `authenticated`. A existência da política não substitui testes com sessão administrativa; não foi realizado teste autenticado ponta a ponta nesta execução.
+- A consulta de métricas confirmou zero registros em `performance_events`. Não há evidência de integração operacional de cliques, vendas ou comissões.
+- A renovação OAuth do Mercado Livre e o endpoint de revalidação estão implantados, mas não foi possível confirmar uma chamada autenticada nesta execução. Não foi afirmado que o token foi renovado ou que um produto foi revalidado.
+
+### Afiliados e Pinterest
+
+Nenhuma oferta foi criada, nenhum rascunho ou arte foi gerado e nenhum Pin foi publicado. Amazon: tracking ID já cadastrado, mas API de catálogo e comissão não confirmadas. Mercado Livre: OAuth implantado, porém sem teste autenticado e sem link individual afiliado confirmado. Shopee: credenciais/método oficial e tracking ID operacional não confirmados. Pinterest: Standard Access e permissões `pins:write` e `boards:write` não comprovadas.
+
+### Fontes públicas consultadas
+
+- Página de notebooks e tablets Vivo: https://store.vivo.com.br/notebooks-e-tablets-crm/c/
+- Página individual Galaxy Tab A11+: URL registrada acima.
+- Página individual Lenovo IdeaPad 1i: URL registrada acima.
+
+### Próximo avanço
+
+Priorizar teste autenticado da renovação OAuth e da função de revalidação do Mercado Livre; em paralelo, investigar a obtenção oficial de links afiliados individuais e preservar o bloqueio de aprovação/publicação enquanto não houver evidência comercial completa.
