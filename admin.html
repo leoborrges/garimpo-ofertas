@@ -93,8 +93,8 @@ async function loadCandidates(){
   const pinButton=el.querySelector('[data-action="pin"]');
   if(pinButton) pinButton.addEventListener("click",()=>createPin(c,el));
   if(String(c.source_name||"").toLowerCase().includes("mercado livre")){
-   const recheck=document.createElement("button");recheck.type="button";recheck.className="secondary";recheck.textContent="Atualizar preço agora (Mercado Livre)";recheck.style.marginTop="12px";
-   recheck.addEventListener("click",async()=>{recheck.disabled=true;recheck.textContent="Consultando Mercado Livre…";const status=el.querySelector("[data-msg]");try{const {data,error}=await db.functions.invoke("revalidate-mercadolivre-candidate",{body:{candidate_id:c.id}});if(error)throw error;if(data?.error)throw new Error(data.error);status.textContent=data?.message||"Consulta concluída. Atualizando fila…";await load();}catch(e){status.textContent=e.message||"Falha ao consultar Mercado Livre.";}finally{recheck.disabled=false;recheck.textContent="Atualizar preço agora (Mercado Livre)";}});
+   const recheck=document.createElement("button");recheck.type="button";recheck.className="secondary";recheck.textContent="Reconsultar preço observado (não valida afiliado)";recheck.style.marginTop="12px";
+   recheck.addEventListener("click",async()=>{recheck.disabled=true;recheck.textContent="Consultando Mercado Livre…";const status=el.querySelector("[data-msg]");try{const {data,error}=await db.functions.invoke("revalidate-mercadolivre-candidate",{body:{candidate_id:c.id}});if(error)throw error;if(data?.error)throw new Error(data.error);status.textContent=data?.message||"Consulta concluída. Atualizando fila…";await load();}catch(e){status.textContent=e.message||"Falha ao consultar Mercado Livre.";}finally{recheck.disabled=false;recheck.textContent="Reconsultar preço observado (não valida afiliado)";}});
    el.appendChild(recheck);
   }
  }
