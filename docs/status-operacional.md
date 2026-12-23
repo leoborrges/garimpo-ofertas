@@ -300,3 +300,48 @@ Nenhuma oferta foi criada, nenhum rascunho ou arte foi gerado e nenhum Pin foi p
 ### Próximo avanço
 
 Priorizar teste autenticado da renovação OAuth e da função de revalidação do Mercado Livre; em paralelo, investigar a obtenção oficial de links afiliados individuais e preservar o bloqueio de aprovação/publicação enquanto não houver evidência comercial completa.
+
+
+## Correção de interpretação e auditoria — 23/12/2026
+
+### Mercado Livre: API de catálogo não é API de afiliados
+
+- A documentação oficial do Mercado Livre, atualizada em 14/12/2026, informa expressamente que as APIs de gestão de compras e de afiliados não estão disponíveis: https://developers.mercadolivre.com.br/crie-uma-aplicacao-no-mercado-livre.
+- Portanto, o OAuth e as funções `search-mercadolivre` / `revalidate-mercadolivre-candidate` não devem ser descritos como integração oficial de afiliados nem como método de geração de links especiais. O callback OAuth conectado não comprova acesso ao Programa de Afiliados.
+- A função de revalidação apenas tenta consultar dados de catálogo e atualizar `observed_price`; não valida `verified_price`, estoque comercial, link afiliado ou comissão. A função pode ainda falhar se o endpoint upstream bloquear a consulta. Nenhum teste autenticado foi confirmado nesta auditoria.
+- O painel foi ajustado para chamar essa ação de “Reconsultar preço observado (não valida afiliado)”, evitando sugerir que o botão valida preço comercial ou link de afiliado.
+- A geração de Links Especiais do Mercado Livre deve permanecer no ambiente oficial do Programa de Afiliados. Não usar scraping, cookies, automação de navegador ou APIs de terceiros não autorizadas para contornar a ausência de API pública de afiliados.
+
+### Pinterest: requisitos oficiais de publicação
+
+- A documentação oficial exige token OAuth do usuário com `boards:read`, `boards:write`, `pins:read` e `pins:write` para o fluxo documentado de criação/gestão de boards e Pins: https://developers.pinterest.com/docs/work-with-organic-content-and-users/create-boards-and-pins/.
+- Pins e boards criados com Trial Access são visíveis apenas ao criador; Standard Access é recomendado para uso de produção: https://developers.pinterest.com/docs/key-concepts/access-tiers/.
+- Não há token, escopos ou board de produção confirmados no projeto nesta auditoria. Nenhuma publicação foi tentada.
+
+### Amazon: elegibilidade da Creators API
+
+- A documentação oficial confirma que o acesso exige conta de Associado aceita e elegibilidade por vendas qualificadas; a condição atual indicada para a Creators API é 10 vendas qualificadas nos 30 dias anteriores: https://associados.amazon.com.br/creatorsapi/docs/en-us/troubleshooting/error-codes-and-messages.
+- O tracking ID cadastrado, isoladamente, não comprova acesso à Creators API. Não foram encontrados nesta execução credenciais nem confirmação de elegibilidade. Links montados manualmente não devem ser tratados como comissão ou oferta verificada.
+
+### Auditoria de dados — 23/12/2026
+
+Consulta SQL ao Supabase confirmou:
+
+- 23 candidatos, todos `needs_affiliate_check`.
+- 0 chaves duplicadas na combinação `(source_name, source_url, product_title)`.
+- 0 registros sem `source_url`.
+- 0 registros sem `researched_at`.
+- 0 candidatos com `affiliate_url` preenchido.
+- 0 candidatos com `verified_price` preenchido.
+- 0 ofertas, 0 Pins e 0 eventos de desempenho.
+
+Nenhuma linha foi alterada no banco nesta auditoria; os dados já refletem a ausência de validação comercial. Não foi encontrado produto novo com página individual e evidência suficiente sem repetir itens já registrados na pesquisa pública desta execução.
+
+### GitHub Pages
+
+- O workflow 47, referente ao commit `5a5b8d99a7d0c5c44b746bb8d344925bffe7061f`, concluiu com sucesso em 23/12/2026. O workflow 46 havia falhado, mas a execução seguinte publicou com sucesso.
+- Esta correção documental e de rótulo será publicada em novo workflow acionado pelo push; ainda não se afirma que o novo workflow terminou.
+
+### Conclusão operacional
+
+O principal bloqueio do Mercado Livre é de produto/plataforma, não de OAuth: a documentação oficial não oferece API pública de afiliados. O caminho seguro para links especiais é o gerador do programa. Para Amazon falta confirmação de elegibilidade/credenciais Creators API; para Pinterest faltam OAuth, escopos e acesso de produção. Até esses requisitos existirem, manter candidatos pendentes e não gerar oferta nem Pin comercial.
