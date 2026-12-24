@@ -396,3 +396,11 @@ Nenhuma linha foi alterada nesta execução. A consulta confirma que o banco est
 - Próximo avanço autônomo: preparar a camada de conteúdo/arte somente com dados de produtos cujas imagens e informações possam ser usadas legitimamente; revisar o fluxo de rascunho e a política de divulgação de afiliados; continuar a auditoria de permissões Pinterest sem publicar enquanto o acesso de produção não estiver comprovado.
 
 Este adendo de 24/12/2026 prevalece sobre contagens e estados anteriores nas seções históricas deste documento.
+
+
+### Monitoramento de candidato existente — 24/12/2026
+
+- A categoria oficial Vivo https://store.vivo.com.br/esquenta-black-notebook-e-tablet-ssg/c/ exibe o item **Samsung Galaxy Tab A9+ Wi-Fi 64GB cinza** com a mensagem “Poxa, esse produto acabou”.
+- O produto corresponde ao SKU/URL individual já registrado no candidato `87e72583-5f87-440e-88e6-7fa7944603fc`.
+- A nota de rastreabilidade desse candidato foi atualizada no Supabase com a fonte, data e interpretação. O status permanece `needs_affiliate_check`; `availability` e `verified_price` não foram preenchidos. O preço observado de R$ 849,00 fica registrado apenas como histórico, não como oferta disponível.
+- Fonte: https://store.vivo.com.br/esquenta-black-notebook-e-tablet-ssg/c/ (consulta pública em 24/12/2026).
