@@ -345,3 +345,54 @@ Nenhuma linha foi alterada no banco nesta auditoria; os dados já refletem a aus
 ### Conclusão operacional
 
 O principal bloqueio do Mercado Livre é de produto/plataforma, não de OAuth: a documentação oficial não oferece API pública de afiliados. O caminho seguro para links especiais é o gerador do programa. Para Amazon falta confirmação de elegibilidade/credenciais Creators API; para Pinterest faltam OAuth, escopos e acesso de produção. Até esses requisitos existirem, manter candidatos pendentes e não gerar oferta nem Pin comercial.
+
+
+## Execução autônoma — 24/12/2026
+
+### Consulta pública de regras oficiais
+
+- Amazon Brasil: a documentação atual de Creators API confirma que é necessário ter conta Associates com aceitação final, realizar vendas qualificadas e solicitar acesso; o troubleshooting oficial especifica atualmente 10 vendas qualificadas nos 30 dias anteriores para elegibilidade. O tracking ID `garimpotechla-20` já cadastrado não comprova elegibilidade, credenciais nem acesso à API. Fontes: https://associados.amazon.com.br/creatorsapi/docs/en-us/onboarding/register-for-creators-api e https://associados.amazon.com.br/creatorsapi/docs/en-us/troubleshooting/error-codes-and-messages.
+- Amazon: a licença oficial restringe o uso do conteúdo do programa a seus fins autorizados e veda uso de Creators API/feeds para agregação, análise ou redefinição de conteúdo em software destinado a terceiros vendedores, salvo aprovação prévia e expressa. Não ampliar o coletor usando conteúdo de API fora do escopo da licença. Fonte: https://associados.amazon.com.br/help/operating/policies/.
+- Mercado Livre: documentação de aplicações, atualizada em 14/12/2026, declara que APIs de gestão de compras e de afiliados não estão disponíveis. A resposta pública do Mercado Livre de 03/12/2026 no Reclame Aqui também informa que geração de links rastreados ocorre pelas ferramentas oficiais do próprio programa e não há API aberta para envio/geração automatizada de links. Fontes: https://developers.mercadolivre.com.br/pt_br/publicacao-de-produtos/crie-uma-aplicacao-no-mercado-livre e https://www.reclameaqui.com.br/mercado-livre/falta-de-api-oficial-para-afiliados-limita-o-crescimento-do-programa-do-mercado-livre_msMGLhLzOGCM-0Ex/.
+- Mercado Livre: termos e resposta pública reforçam que não devemos usar scraping, robôs ou extensões para extrair dados do Site ou gerar links. A integração OAuth existente deve ser tratada somente como integração de catálogo/API de desenvolvedor, não como integração afiliada. Nenhum método alternativo não oficial será implementado.
+- Pinterest: documentação oficial confirma que Pins e boards criados em Trial Access ficam visíveis apenas ao criador; Standard Access é o caminho para uso de produção. Para criação e gestão orgânica, o fluxo documentado requer `boards:read`, `boards:write`, `pins:read` e `pins:write`. Standard Access exige app aprovado em Trial, conformidade com Developer Guidelines e demonstração em vídeo do fluxo OAuth e de uma ação real via API. Fontes: https://developer.pinterest.com/docs/key-concepts/access-tiers/ e https://dev.pinterest.com/docs/work-with-organic-content-and-users/create-boards-and-pins/.
+
+### Auditoria atual do Supabase — 24/12/2026
+
+Consulta SQL somente leitura confirmou:
+
+| Indicador | Quantidade |
+|---|---:|
+| Candidatos | 23 |
+| `needs_affiliate_check` | 23 |
+| Chaves duplicadas | 0 |
+| Sem URL de origem | 0 |
+| Sem data de pesquisa | 0 |
+| Com `affiliate_url` | 0 |
+| Com `verified_price` | 0 |
+| Produtos | 0 |
+| Ofertas | 0 |
+| Pins | 0 |
+| Eventos | 0 |
+
+Nenhuma linha foi alterada nesta execução. A consulta confirma que o banco está íntegro quanto à chave única e rastreabilidade básica, mas ainda não há conversão comercial nem métricas.
+
+### Auditoria de implantação
+
+- Supabase listou nove Edge Functions como ACTIVE: `mercadolivre-oauth-callback` v3, `save-amazon-product` v6, `garimpo-site` v3, `ingest-offer` v7, `approve-candidate` v3, `generate-amazon-link` v3, `search-mercadolivre` v4, `generate-pin-draft` v5 e `revalidate-mercadolivre-candidate` v1. ACTIVE significa implantada, não testada ponta a ponta.
+- GitHub Actions: workflow 49, commit `3a13996c0ef0d91c7f0fcab5e6432a70e93af1b1`, concluiu com sucesso; workflow 48 foi cancelado; workflow 47 concluiu com sucesso. Portanto, a correção documental anterior já foi publicada pelo GitHub Pages.
+- O arquivo atual do painel contém o botão de reconsulta do preço observado do Mercado Livre, com aviso explícito de que isso não valida afiliado.
+
+### Alterações nesta execução
+
+- Nenhum produto novo foi gravado: não foi encontrada nesta consulta evidência pública nova, individual e suficientemente forte que justificasse inserir candidato sem duplicar ou degradar a qualidade da fila.
+- Nenhuma alteração de código ou banco foi necessária. Esta auditoria é registrada para manter o estado atual e as regras oficiais rastreáveis.
+
+### Resultado comercial e próximos passos
+
+- Nenhum preço comercial, estoque, link afiliado ou comissão foi validado nesta execução.
+- Nenhuma oferta foi criada; nenhum rascunho/arte de Pin foi criado; nenhum Pin foi publicado.
+- Bloqueios: elegibilidade/credenciais da Amazon Creators API não confirmadas; geração de link Mercado Livre deve continuar no ambiente oficial, sem automação de scraping ou API não autorizada; Shopee sem credenciais/método oficial comprovados; Pinterest sem confirmação de Standard Access, token OAuth e escopos de escrita.
+- Próximo avanço autônomo: preparar a camada de conteúdo/arte somente com dados de produtos cujas imagens e informações possam ser usadas legitimamente; revisar o fluxo de rascunho e a política de divulgação de afiliados; continuar a auditoria de permissões Pinterest sem publicar enquanto o acesso de produção não estiver comprovado.
+
+Este adendo de 24/12/2026 prevalece sobre contagens e estados anteriores nas seções históricas deste documento.
