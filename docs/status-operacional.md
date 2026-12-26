@@ -404,3 +404,24 @@ Este adendo de 24/12/2026 prevalece sobre contagens e estados anteriores nas se�
 - O produto corresponde ao SKU/URL individual já registrado no candidato `87e72583-5f87-440e-88e6-7fa7944603fc`.
 - A nota de rastreabilidade desse candidato foi atualizada no Supabase com a fonte, data e interpretação. O status permanece `needs_affiliate_check`; `availability` e `verified_price` não foram preenchidos. O preço observado de R$ 849,00 fica registrado apenas como histórico, não como oferta disponível.
 - Fonte: https://store.vivo.com.br/esquenta-black-notebook-e-tablet-ssg/c/ (consulta pública em 24/12/2026).
+
+
+### Auditoria de prontidão — 26/12/2026
+
+Consulta read-only ao Supabase: 23 candidatos, todos needs_affiliate_check; 23 pesquisas com mais de 24 horas; 17 sem product_url; 23 sem image_url, disponibilidade, preço verificado ou link afiliado. Não preencher esses campos a partir de listagens. A idade da pesquisa é sinal de reconsulta, não prova de esgotamento.
+
+Consulta diagnóstica reproduzível (somente leitura):
+
+```sql
+select id, product_title, research_status, researched_at,
+  (researched_at < now() - interval '24 hours') as research_old,
+  (product_url is not null) as has_product_url,
+  (image_url is not null) as has_image,
+  (affiliate_url is not null) as has_affiliate,
+  (verified_price is not null) as has_verified_price,
+  (availability is not null) as has_availability
+from public.product_research_candidates
+order by researched_at nulls first, id;
+```
+
+Prioridade: recuperar URL individual e imagem com evidência legítima; depois revalidar preço e estoque. Não usar preço de categoria como preço comercial. Pinterest permanece bloqueado sem autorização de produção comprovada. Pesquisa pública de 26/12 encontrou preços divergentes entre páginas da Vivo para os mesmos modelos; não cadastrar preço ambíguo nem promover candidato.
