@@ -425,3 +425,8 @@ order by researched_at nulls first, id;
 ```
 
 Prioridade: recuperar URL individual e imagem com evidência legítima; depois revalidar preço e estoque. Não usar preço de categoria como preço comercial. Pinterest permanece bloqueado sem autorização de produção comprovada. Pesquisa pública de 26/12 encontrou preços divergentes entre páginas da Vivo para os mesmos modelos; não cadastrar preço ambíguo nem promover candidato.
+
+
+## Recuperação de URLs — 27/12/2026
+
+Auditoria no projeto Supabase ativo: sete candidatos da Vivo tinham source_url individual e product_url nulo. Copiadas as URLs já armazenadas para product_url, sem alterar preços, disponibilidade, timestamps comerciais ou links afiliados. Oito candidatos continuam sem URL individual; não inferir destinos a partir de agregadores. Há dois registros Cloo com mesma URL, título e preço, mas source_name diferente; manter histórico e investigar antes de qualquer fusão. Listagens promocionais da Vivo consultadas novamente; preço exibido em categoria não equivale a estoque confirmado nem a preço verificado.
