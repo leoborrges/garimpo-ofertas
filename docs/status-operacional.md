@@ -430,3 +430,7 @@ Prioridade: recuperar URL individual e imagem com evidência legítima; depois r
 ## Recuperação de URLs — 27/12/2026
 
 Auditoria no projeto Supabase ativo: sete candidatos da Vivo tinham source_url individual e product_url nulo. Copiadas as URLs já armazenadas para product_url, sem alterar preços, disponibilidade, timestamps comerciais ou links afiliados. Oito candidatos continuam sem URL individual; não inferir destinos a partir de agregadores. Há dois registros Cloo com mesma URL, título e preço, mas source_name diferente; manter histórico e investigar antes de qualquer fusão. Listagens promocionais da Vivo consultadas novamente; preço exibido em categoria não equivale a estoque confirmado nem a preço verificado.
+
+## Auditoria de 28/12/2026
+
+Consulta somente leitura no projeto ativo wtmoeplmvzycqdswhlam: 23 candidatos, todos needs_affiliate_check; 23 com source_url, 13 com product_url, nenhum com image_url, affiliate_url ou verified_price. Um grupo duplicado por source_url e product_title, sem considerar source_name. RLS habilitado na tabela de candidatos. As métricas de product_url diferem do relato anterior (10 pendentes atuais versus oito anteriormente); não presumir correção sem evidência. Pesquisa pública: listagem Vivo sem confirmação de estoque ou link afiliado. Não promover candidatos.
