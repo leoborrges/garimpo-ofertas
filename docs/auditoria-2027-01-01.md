@@ -52,3 +52,22 @@ Nenhum token, nível Standard, escopos concedidos ou board autorizado foi compro
 ## Limitações desta execução
 
 Não foram consultados painéis autenticados da Amazon, Mercado Livre, Shopee ou Pinterest. Nenhuma comissão, link afiliado ou autorização foi validada. Não houve deploy de aplicação nem publicação comercial.
+
+
+## Atualização da pesquisa — 01/01/2027
+
+Após a fotografia inicial, foi consultada uma página individual da loja oficial Vivo e inserido por upsert um candidato novo:
+
+- Produto: Smartphone Motorola Moto G56 5G 256GB Cinza, 8GB RAM, tela 6,7".
+- URL individual: https://store.vivo.com.br/smartphone-motorola-moto-g56-5g-256gb-cinza-8gb-ram-tela-6-7-cam-traseira-50mp-8mp-frontal-32mp/p/TGMO501C
+- Preço observado: R$ 1.799,00 (de R$ 1.999,00), até 12x de R$ 149,91 sem juros.
+- Avaliação exibida: 5,0/5, uma avaliação; comentário datado de 06/08/2025.
+- Vendedor/fonte: Loja Vivo oficial.
+- Identificadores de produto na página: Motorola XT2529-1; EAN 7892597355488.
+- A página solicita CEP para informar prazo/entrega. Disponibilidade não foi confirmada.
+- Imagem direta não foi recuperada nesta pesquisa.
+- Nenhum link afiliado ou comissão foi comprovado.
+- Registro Supabase: `88685bf8-5921-46bd-9cee-800ed9d60178`, status preservado como `needs_affiliate_check`.
+- `observed_price` e sinais observados foram registrados; `verified_price`, `availability`, `affiliate_url` e campos de verificação permaneceram sem preenchimento.
+
+A contagem de candidatos passa a 24; os demais indicadores comerciais permanecem sem evidência até nova consulta.
