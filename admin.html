@@ -68,9 +68,19 @@ async function loadCandidates(){
   const el=document.createElement("article");el.className="candidate";
   const freshness=c._stale?"DESATUALIZADO":"PESQUISA RECENTE";
   const freshnessStyle=c._stale?"background:#fff0e8;color:#8a4b2a":"background:#eaf5e9;color:#2c713c";
+  const blockers=[];
+  if(!c.product_url)blockers.push("URL individual ausente");
+  if(!c.image_url)blockers.push("imagem ausente");
+  if(c.verified_price==null)blockers.push("preço não verificado");
+  if(c.availability!=="available")blockers.push("disponibilidade não confirmada");
+  if(!c.affiliate_url)blockers.push("link afiliado ausente");
+  if(c.affiliate_verified_at==null)blockers.push("link afiliado não verificado");
+  if(c.commission_rate==null&&c.commission_amount==null)blockers.push("comissão não comprovada");
+  if(!c.product_verified_at)blockers.push("produto sem verificação datada");
   el.innerHTML=`<div class="headrow"><div><strong>${esc(c.product_title)}</strong><div class="note">${esc(c.source_name)} · ${esc(c.category||"Sem categoria")} · Preço observado: ${c.observed_price==null?"não informado":"R$ "+Number(c.observed_price).toFixed(2).replace(".",",")}</div></div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><span class="pill">${esc(c.research_status)}</span><span class="pill" style="${freshnessStyle}">${freshness}</span></div></div>
   <div class="note" style="margin-top:12px">Fonte: <a href="${esc(c.source_url)}" target="_blank" rel="noopener">abrir pesquisa</a> · Observado em: ${c.researched_at?new Date(c.researched_at).toLocaleString("pt-BR"):"data não informada"} · ${ageLabel(c.researched_at)}</div>
   <div class="note" style="margin-top:8px">${c._stale?"Pesquisa com mais de 24 horas: não usar este preço para decisão comercial.":"Pesquisa com menos de 24 horas; ainda não confirma preço/estoque ou comissão."}</div>
+  <div class="note" style="margin-top:8px"><strong>Bloqueios para aprovação (${blockers.length}):</strong> ${blockers.length?blockers.map(esc).join(" · "):"nenhum campo obrigatório ausente; ainda depende da validação administrativa."}</div>
   ${c.research_status==="needs_affiliate_check"?`<details style="margin-top:14px"><summary><strong>Dados comerciais confirmados no painel da loja</strong></summary>
   <div class="formgrid" style="margin-top:12px">
    <label>Programa afiliado<select data-field="affiliate_store_slug"><option value="">Selecione</option><option value="amazon-brasil">Amazon Brasil</option><option value="mercado-livre">Mercado Livre</option><option value="shopee-brasil">Shopee Brasil</option></select></label>
